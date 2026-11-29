@@ -3243,6 +3243,20 @@ body.client-mode{background:#f6f7fb}
     return location.origin + location.pathname + '?client=' + encodeURIComponent(slug);
   }
 
+  function openLinks() {
+    var rows = state.clients.map(function (c) {
+      return '<tr><td><b>' + esc(c.name) + '</b><div class="bsub">' + esc(c.area || '') + '</div></td>' +
+        '<td><code class="blink">' + esc(clientURL(c.slug)) + '</code></td>' +
+        '<td><code>PIN ' + esc(c.pin || DEFAULT_PIN) + '</code></td>' +
+        '<td class="acts"><button class="btn sm ghost" data-bact="copy-link-single" data-slug="' + esc(c.slug) + '">링크</button>' +
+        '<button class="btn sm ghost" data-bact="copy-pin" data-slug="' + esc(c.slug) + '">PIN</button></td></tr>';
+    }).join('');
+    modal('클라이언트 전용 링크', '링크와 PIN을 함께 전달하면 해당 업체 리포트만 열립니다.',
+      '<p class="bhint" style="padding:0 0 10px">전용 링크로 열면 관리자 메뉴와 다른 업체 데이터는 보이지 않고, 4자리 PIN을 넣어야 리포트가 열립니다. 브라우저 화면 잠금 수준의 보호입니다.</p>' +
+      '<div class="btable-wrap"><table class="btable"><thead><tr><th>업체</th><th>전용 링크</th><th>PIN</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>',
+      '<button class="btn ghost" data-bclose="1">닫기</button>');
+  }
+
   function copy(text, msg) {
     function done() { toast(msg); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3404,6 +3418,8 @@ body.client-mode{background:#f6f7fb}
         case 'add-client': openClientForm(); break;
         case 'edit-client': openClientForm(el.getAttribute('data-slug')); break;
         case 'copy-link': copy(clientURL(el.getAttribute('data-slug')), '클라이언트 링크를 복사했습니다.'); break;
+        case 'copy-link-single': copy(clientURL(el.getAttribute('data-slug')), '클라이언트 링크를 복사했습니다.'); break;
+        case 'links': openLinks(); break;
         case 'copy-pin': {
           var c = clientOf(el.getAttribute('data-slug'));
           copy(String((c && c.pin) || DEFAULT_PIN), 'PIN ' + ((c && c.pin) || DEFAULT_PIN) + ' 을 복사했습니다.');
@@ -3450,7 +3466,8 @@ body.client-mode{background:#f6f7fb}
     render: function () { if (!clientQuery()) render(); },
     state: function () { return state; },
     measuredAt: BLOG_MEASURED_AT,
-    clientURL: clientURL
+    clientURL: clientURL,
+    openLinks: openLinks
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -4042,11 +4059,10 @@ body.client-mode{background:#f6f7fb}
         case 'reset-blank': confirmReset(true); break;
         case 'report': setPage('report'); break;
         case 'blog-client-copy':
-          if (window.Blog) copyText(window.Blog.clientURL('rova'))
-            .then(function (ok) {
-              if (ok) toast('로바 전용 링크를 복사했습니다. (PIN 1212)');
-              else toast('복사에 실패했습니다.', 'error');
-            });
+          if (window.Blog) {
+            setPage('blog');
+            setTimeout(function () { window.Blog.openLinks(); }, 60);
+          }
           break;
         case 'blog-quick-input':
           if (window.Blog) { setPage('blog'); setTimeout(function () {
