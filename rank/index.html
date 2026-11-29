@@ -631,6 +631,200 @@ body.modal-open{overflow:hidden}
   .spark{width:60px;height:16px}
 }
 
+/* =========================================================================
+   블로그 상위노출 탭 (2026-11-29)
+   ========================================================================= */
+.bstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:2px 0 16px}
+.bstat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px;
+  box-shadow:var(--shadow-xs);display:flex;flex-direction:column;gap:4px;min-width:0}
+.bstat span{font-size:11.5px;font-weight:800;color:var(--muted-2);letter-spacing:.01em}
+.bstat b{font-size:23px;font-weight:850;letter-spacing:-.04em;display:flex;align-items:baseline;gap:3px;line-height:1.2}
+.bstat b small{font-size:11.5px;font-weight:800;color:var(--muted)}
+.bstat em{font-style:normal;font-size:11px;color:var(--muted-2);font-weight:600;line-height:1.4}
+.bstat .up{color:var(--green);font-size:16px}
+.bstat .down{color:var(--red);font-size:16px}
+
+.bfilters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bfilters .chips .chip .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.bfilters .chip i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted-2);background:#f2f4fa;border-radius:5px;padding:1px 5px}
+.bfilters .chip.on i{background:rgba(255,255,255,.18);color:#fff}
+.bfilters .chip.on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+
+.btable-card{margin-top:14px;overflow:hidden}
+.btable-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.btable{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.btable th{position:sticky;top:0;background:#f7f8fd;color:var(--muted);font-size:11px;font-weight:800;
+  text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.02em}
+.btable td{padding:11px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.btable tbody tr:hover{background:#fbfcff}
+.btable td.bc{font-weight:800;white-space:nowrap}
+.btable td.bc .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.btable .bsub{font-size:10.5px;color:var(--muted-2);font-weight:600;margin-top:2px}
+.btable td.bnote{font-size:11px;color:var(--muted);max-width:260px;line-height:1.55}
+.btable td.bpostcell{max-width:250px}
+.bpost{display:block;font-size:11.5px;font-weight:700;color:var(--primary-700);line-height:1.45;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bpost:hover{text-decoration:underline}
+.bhit{display:inline-block;padding:3px 8px;border-radius:7px;background:var(--green-bg);color:var(--green);
+  font-size:11px;font-weight:800;border:1px solid var(--green-line);white-space:nowrap}
+.bchip{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:6px;font-size:10.5px;font-weight:800}
+.bchip.on{background:var(--primary-050);color:var(--primary-700)}
+.bchip.none{background:#f2f4f8;color:var(--muted-2)}
+.brank{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:24px;padding:0 8px;
+  border-radius:7px;font-size:11.5px;font-weight:850;font-variant-numeric:tabular-nums}
+.brank.top{background:var(--gold-bg);color:var(--gold-1);border:1px solid #f0d78d}
+.brank.mid{background:var(--primary-050);color:var(--primary-700);border:1px solid var(--primary-100)}
+.brank.low{background:var(--violet-bg);color:var(--violet);border:1px solid #e0d6ff}
+.brank.none{background:#f2f4f8;color:var(--muted-2);border:1px solid #e7eaf0;font-weight:700}
+.tierCount{font-size:10px;font-weight:800;color:var(--muted-2)}
+.bdelta{display:inline-block;font-size:11.5px;font-weight:850;font-variant-numeric:tabular-nums;margin-left:3px}
+.bdelta.up{color:var(--green)}
+.bdelta.down{color:var(--red)}
+.bdelta.same,.bdelta.none{color:var(--muted-2);font-weight:700}
+
+.bempty{padding:40px 20px;text-align:center;color:var(--muted)}
+.bempty b{display:block;font-size:14px;color:var(--ink);margin-bottom:6px}
+
+.bcards{display:grid;gap:10px}
+.bcard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--tone);
+  border-radius:var(--r-md);padding:13px 14px;box-shadow:var(--shadow-xs)}
+.bcard header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.bcard .bl{font-size:10.5px;font-weight:850;color:var(--muted-2);letter-spacing:.02em}
+.bcard h3{font-size:14px;font-weight:850;letter-spacing:-.03em;margin-bottom:9px}
+.bcard-ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.bcard-ranks>div{background:#f8f9fd;border-radius:9px;padding:7px 9px;min-width:0}
+.bcard-ranks span{display:block;font-size:10px;font-weight:800;color:var(--muted-2);margin-bottom:2px}
+.bcard-ranks b{font-size:11.5px;font-weight:800;line-height:1.45;display:block}
+.bcard .bpost{font-size:11.5px;color:var(--ink-2);font-weight:700}
+.bnote.sm{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+
+.badmin{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.bblock{overflow:hidden}
+.bblock .card-head h2{font-size:15px}
+.btable.admin td{padding:10px;font-size:12px;vertical-align:middle}
+.btable.admin code{font-size:11px;background:#f4f6fb;border-radius:5px;padding:2px 6px;color:var(--ink-2)}
+.btable td.acts{white-space:nowrap;text-align:right}
+.btable td.acts .btn+.btn{margin-left:5px}
+.btable.admin .btn{height:26px;font-size:11px;border-radius:7px;padding:0 9px}
+.bhint{font-size:11px;color:var(--muted-2);padding:10px 20px 14px;line-height:1.6}
+.bhint code{background:#f4f6fb;border-radius:5px;padding:1px 5px}
+.ha{display:flex;gap:6px;flex-wrap:wrap}
+
+/* modals */
+#modalRoot .modal-backdrop,.bmodal-backdrop{position:fixed;inset:0;background:rgba(10,16,32,.5);z-index:120;
+  display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px)}
+.bmodal{background:#fff;border-radius:20px;width:min(1080px,100%);max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);overflow:hidden;animation:bpop .18s ease-out}
+@keyframes bpop{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}
+.bmodal header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.bmodal header h3{font-size:16px;font-weight:850;letter-spacing:-.03em}
+.bmodal header p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.bmodal .bbody{padding:16px 20px;overflow:auto}
+.bmodal footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:#fbfcff}
+.btable.qi td{padding:6px 6px;vertical-align:middle}
+.btable.qi input{width:100%;min-width:84px;height:30px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:11.5px;background:#fff}
+.btable.qi th{font-size:10.5px}
+.bform{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bform label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.bform input,.bform select{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 11px;font-size:13px;background:#fff;color:var(--ink)}
+.bform label.chk{flex-direction:row;align-items:center;gap:7px;grid-column:1/-1;font-size:12px}
+.btoast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);color:#fff;
+  padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;
+  transition:.22s;z-index:200;box-shadow:var(--shadow-md);max-width:calc(100vw - 40px)}
+.btoast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===================== 클라이언트 전용 보기 (?client=) ===================== */
+body.client-mode{background:#f6f7fb}
+.client-wrap{max-width:960px;margin:0 auto;padding:26px 20px 60px}
+.client-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:16px;border-bottom:1px solid var(--line)}
+.client-head .cbrand{display:flex;align-items:center;gap:10px}
+.client-head .cbrand .brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#2f4bff,#7a5cff);
+  display:grid;place-items:center}
+.client-head .cbrand svg{width:20px;height:20px}
+.client-head .cbrand strong{display:block;font-size:15px;font-weight:850;letter-spacing:-.03em}
+.client-head .cbrand span{display:block;font-size:9.5px;font-weight:800;color:var(--muted-2);letter-spacing:.08em}
+.client-head .cwhen{text-align:right;font-size:13px;font-weight:800}
+.client-head .cwhen small{display:block;font-size:10.5px;font-weight:600;color:var(--muted-2)}
+.client-hero{padding:26px 0 18px}
+.client-hero h1{font-size:29px;font-weight:850;letter-spacing:-.045em;margin-top:10px}
+.client-hero p{font-size:13px;color:var(--muted);margin-top:7px}
+.client-wrap .bstats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cblk{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-xs);
+  padding:16px 18px 6px;margin-top:14px}
+.cblk h2{font-size:15px;font-weight:850;letter-spacing:-.03em;margin-bottom:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cblk h2 span{font-size:11px;font-weight:700;color:var(--muted-2)}
+.client-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:14px;
+  border-top:1px solid var(--line);font-size:11px;color:var(--muted-2);font-weight:700}
+.client-actions{display:flex;gap:8px;margin-top:16px}
+.client-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-md);
+  padding:36px 28px;max-width:420px;margin:8vh auto 0;text-align:center}
+.client-card h1{font-size:22px;font-weight:850;letter-spacing:-.04em;margin:12px 0 8px}
+.client-card .csub{font-size:12.5px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.client-card form{display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap}
+.client-card #pinInput{flex:1 1 auto;min-width:0;width:100%;height:48px;border:1px solid var(--line);border-radius:12px;text-align:center;
+  font-size:20px;font-weight:800;letter-spacing:.4em;background:#fbfcff}
+.client-card form .btn{flex:0 0 auto;white-space:nowrap}
+.client-card .pinerr{color:var(--red);font-size:11.5px;font-weight:700;min-height:17px;margin-top:8px}
+.client-card .bhint{padding:12px 0 0}
+.client-card .eyebrow{justify-content:center}
+
+@media (max-width:1100px){
+  .bstats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .client-wrap .bstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .bstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .bstat{padding:12px 13px;border-radius:var(--r-md)}
+  .bstat b{font-size:20px}
+  .btable-card{margin-top:11px}
+  .btable-wrap{overflow:visible}
+  .client-wrap{padding:16px 14px 40px}
+  .client-hero h1{font-size:23px}
+  .client-hero{padding:18px 0 14px}
+  .cblk{padding:14px 13px 4px}
+  .cblk .btable{font-size:12px}
+  .bform{grid-template-columns:1fr}
+  .bmodal{max-height:92vh;border-radius:16px}
+  .bmodal .bbody{padding:13px 14px}
+  .badmin{margin-top:11px}
+  .btable.admin td{padding:8px 7px;font-size:11.5px}
+}
+@media (max-width:560px){
+  .bstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bfilters{gap:8px}
+  .bfilters .select{flex:1 1 100%}
+  .bcard-ranks{grid-template-columns:1fr 1fr;gap:6px}
+  .client-card{padding:26px 18px;margin-top:4vh}
+  .client-card #pinInput{height:44px;font-size:18px}
+}
+@media print{
+  body.client-mode{background:#fff}
+  .client-actions{display:none!important}
+  .cblk,.bstat{box-shadow:none}
+  .client-wrap{max-width:none;padding:0}
+  .btable-wrap{overflow:visible}
+}
+
+/* 모바일: 클라이언트·관리자 표를 카드형으로 (가로 잘림 방지) */
+@media (max-width:560px){
+  .cblk .btable thead,.btable.admin thead{display:none}
+  .cblk .btable tbody,.btable.admin tbody{display:block}
+  .cblk .btable tbody tr,.btable.admin tbody tr{display:block;border:1px solid var(--line);border-radius:12px;
+    padding:9px 11px;margin-bottom:9px;background:#fcfdff}
+  .cblk .btable tbody td,.btable.admin tbody td{display:flex;gap:8px;align-items:flex-start;
+    border:0;padding:2px 0;max-width:none!important;font-size:12px;line-height:1.5}
+  .cblk .btable tbody td[data-l]::before,.btable.admin tbody td[data-l]::before{
+    content:attr(data-l);flex:0 0 58px;font-size:10.5px;font-weight:800;color:var(--muted-2);padding-top:2px}
+  .btable.admin tbody td[data-l=""]::before{content:none}
+  .cblk .btable tbody td:first-child,.btable.admin tbody td:first-child{display:block;padding-bottom:5px}
+  .cblk .btable tbody td:first-child b,.btable.admin tbody td:first-child b{font-size:13.5px;letter-spacing:-.02em}
+  .cblk .btable tbody td.acts,.btable.admin tbody td.acts{justify-content:flex-end;flex-wrap:wrap;padding-top:6px}
+  .cblk .bpost,.cblk .btable td.bpostcell .bpost{font-size:11.5px;-webkit-line-clamp:3}
+  .cblk .btable td.bpostcell{max-width:none}
+  .bhint{font-size:10.5px}
+}
+
 </style>
 </head>
 <body>
@@ -653,6 +847,10 @@ body.modal-open{overflow:hidden}
         <button class="tab" role="tab" aria-selected="false" data-act="page" data-page="manage">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6l7-3 7 3v15"/><path d="M4 21h16"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg>
           지점·키워드
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-act="page" data-page="blog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          블로그 상위노출
         </button>
         <button class="tab" role="tab" aria-selected="false" data-act="page" data-page="report">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>
@@ -769,6 +967,28 @@ body.modal-open{overflow:hidden}
       <div id="manageHost"></div>
     </section>
 
+    <!-- ============================================ 블로그 상위노출 ========= -->
+    <section class="page hidden" id="page-blog" aria-label="블로그 상위노출 일일보고">
+      <div class="page-head no-print">
+        <div>
+          <span class="eyebrow"><i class="dot"></i>NAVER BLOG EXPOSURE DAILY</span>
+          <h1>블로그 상위노출</h1>
+          <p>업체·키워드별 통합검색 상단·본문·블로그탭 30위 내 노출을 매일 실측해 기록하고, 클라이언트 전용 링크로 전달합니다.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" data-act="blog-client-copy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a1 1 0 00-1 1v9"/></svg>
+            클라이언트 링크
+          </button>
+          <button class="btn primary" data-act="blog-quick-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            순위 입력
+          </button>
+        </div>
+      </div>
+      <div id="blogHost"></div>
+    </section>
+
     <!-- ==================================================== 리포트 ========== -->
     <section class="page hidden" id="page-report" aria-label="클라이언트 리포트">
       <div class="page-head report-controls no-print">
@@ -806,8 +1026,11 @@ body.modal-open{overflow:hidden}
   </main>
 </div>
 
+<div id="clientRoot" style="display:none"></div>
 <div id="modalRoot"></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="blogModal"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="btoast" id="blogToast" role="status" aria-live="polite"></div>
 
 <script>
 /* =========================================================================
@@ -2515,6 +2738,728 @@ body.modal-open{overflow:hidden}
 </script>
 <script>
 /* =========================================================================
+   blog.js — 블로그 상위노출 탭 (2026-11-29 실측)
+   -------------------------------------------------------------------------
+   · 통합검색 상단(AI 인기글 카드) / 통합검색 본문(블로그 글 순번) /
+     블로그탭 30위 내 순위·건수·대표 노출글을 업체·키워드·일자별로 기록합니다.
+   · 관리자: 업체·키워드 추가/수정, 오늘 순위 수동 입력, 클라이언트 링크·PIN 복사
+   · 클라이언트 모드: ?client=<slug> → PIN(기본 1212) 입력 후 해당 업체 리포트만 표시
+   · 저장: 브라우저 localStorage (gk.blogRank.v1)
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  var BLOG_MEASURED_AT = '2026-11-29';
+  var STORE_KEY = 'gk.blogRank.v1';
+  var DEFAULT_PIN = '1212';
+
+  /* --------------------------------------------------------------- 실측값 --- */
+  /* 상단: AI 인기글 카드에서의 위치(문구) / 본문: 본문 블로그 글 순번 / tier: 블로그탭 30위 내 최고 순위 */
+  var SEED_CLIENTS = [
+    { slug: 'rova', name: '로바 더현대서울점', short: '로바', area: '서울 영등포구 여의도동 · 더현대서울 6층',
+      tone: '#2f4bff', pin: DEFAULT_PIN, placeBranchId: '', memo: '일식당 · 6층 식당가' },
+    { slug: 'jsgarden', name: 'js가든 송도점', short: 'js가든', area: '인천 연수구 송도동 · 현대프리미엄아울렛 3층',
+      tone: '#0b9b6b', pin: DEFAULT_PIN, placeBranchId: '', memo: '중식당 · 아울렛 3층 식당가' },
+    { slug: 'wagzag', name: '와그자그 교동점', short: '와그자그', area: '대구 중구 교동 · 경상감영길 181 2층',
+      tone: '#e2557b', pin: DEFAULT_PIN, placeBranchId: 'b-wagzag', memo: '17:00~02:00 · 단체 2~30인' }
+  ];
+
+  var SEED_KEYWORDS = [
+    { id: 'bk-rova-1', client: 'rova', keyword: '더현대서울 맛집', target: 10, active: true,
+      records: {
+        '2026-11-26': { top: '인기글 5번째 카드', body: 5, tier: 15, tierCount: 1, status: '노출',
+          title: '여의도 더현대서울 맛집 6층 식당가 일식당, 고급지고 깔끔한 로바',
+          url: 'https://m.blog.naver.com/deamsgod/224479353827',
+          note: '상단 카드·블로그탭 15위는 같은 글(지슈크림빵). 본문 5위는 먹쟁이윤PD 글.' },
+        '2026-11-29': { top: '인기글 5번째 카드', body: 6, tier: null, tierCount: 0, status: '노출',
+          title: '여의도 더현대서울 맛집 6층 식당가 일식당, 고급지고 깔끔한 로바',
+          url: 'https://m.blog.naver.com/deamsgod/224479353827',
+          note: '상단 카드 5번째(지슈크림빵). 본문 블로그 6번째는 먹쟁이윤PD 글(m.blog.naver.com/maxone1/224465284246). 블로그탭 30위 안에는 로바 제목·요약 글이 없음.' }
+      } },
+    { id: 'bk-rova-2', client: 'rova', keyword: '더현대서울 식당가', target: 10, active: true,
+      records: {
+        '2026-11-26': { top: null, body: 2, tier: 4, tierCount: 3, status: '노출',
+          title: '여의도 더현대서울 맛집 6층 식당가 일식당, 고급지고 깔끔한 로바',
+          url: 'https://m.blog.naver.com/deamsgod/224479353827',
+          note: '블로그탭 30위 내 3건(4·26위 지슈크림빵·젼로그, 1위 층별 정리 글 로바 언급).' },
+        '2026-11-29': { top: null, topNote: '플레이스 4번째 카드', body: 2, tier: 2, tierCount: 1, status: '노출',
+          title: '여의도 더현대서울 맛집 6층 식당가 일식당, 고급지고 깔끔한 로바',
+          url: 'https://m.blog.naver.com/deamsgod/224479353827',
+          note: '본문 블로그 2번째(지슈크림빵). 블로그탭 2위(1건) · Little by Day 4위 요약문에 로바 브레이크타임 언급. 통합검색 상단에 인기글 카드 블록은 없고 플레이스 리스트 4번째에 로바 노출.' }
+      } },
+    { id: 'bk-js-1', client: 'jsgarden', keyword: '인천 송도 맛집', target: 10, active: true,
+      records: {
+        '2026-11-26': { top: null, body: null, tier: 3, tierCount: 1, status: '노출',
+          title: "인천 송도 맛집 '텍사스로드하우스' 송도 현대프리미엄아울렛 3층 식당가 주말런치 본인립아이세트",
+          url: 'https://m.blog.naver.com/nyoni_nyani/224479133785',
+          note: "단독 리뷰 아님 — 아울렛 식당가 입점 브랜드 목록에 'JS가든' 언급된 1건." },
+        '2026-11-29': { top: null, body: null, tier: 23, tierCount: 1, status: '노출',
+          title: "인천 송도 맛집 '텍사스로드하우스' 송도 현대프리미엄아울렛 3층 식당가 주말런치 본인립아이세트",
+          url: 'https://m.blog.naver.com/nyoni_nyani/224479133785',
+          note: "본문 언급 1건(아울렛 3층 식당가 브랜드 목록에 'JS가든'). 통합검색 상단·본문에는 노출 없음." }
+      } },
+    { id: 'bk-js-2', client: 'jsgarden', keyword: '송현아 맛집', target: 10, active: true,
+      records: {
+        '2026-11-26': { top: null, body: null, tier: 22, tierCount: 2, status: '노출',
+          title: '연말 모임, 데이트하기 좋은 인천 송도 중식당 js가든',
+          url: 'https://m.blog.naver.com/deamsgod/224492063836',
+          note: '블로그탭 30위 내 2건(22·27위). 통합검색 본문 노출 없음.' },
+        '2026-11-29': { top: null, body: 5, tier: 27, tierCount: 1, status: '노출',
+          title: '송현아 맛집 연말 모임, 데이트하기 좋은 인천 송도 중식당 js가든',
+          url: 'https://m.blog.naver.com/deamsgod/224492063836',
+          note: '통합검색 본문 블로그 5번째(지슈크림빵 js가든 리뷰). 블로그탭 27위(1건).' }
+      } },
+    { id: 'bk-wg-1', client: 'wagzag', keyword: '대구 교동 술집', target: 20, active: true,
+      records: {
+        '2026-11-29': { top: null, topNote: '플레이스 29위', body: 5, tier: 28, tierCount: 1, status: '노출',
+          title: '대구 교동 술집 분위기 좋은 2층 와그자그 단체모임할 곳 와그자그 플래터 마제덮밥',
+          url: 'https://m.blog.naver.com/dmswn2205/224483393684',
+          note: '본문 블로그 5번째(지슈크림빵, 와그자그 단체회식). 블로그탭 28위(1건, ringju_zip). AI 안주추천 블록에는 없음.' }
+      } },
+    { id: 'bk-wg-2', client: 'wagzag', keyword: '동성로 술집', target: 20, active: true,
+      records: {
+        '2026-11-29': { top: null, body: null, tier: 27, tierCount: 1, status: '노출',
+          title: '[대구 동성로 술집] 와그자그 2층 | 트러플 까르보나라 & 시그니처 와그자그 윙 솔직후기',
+          url: 'https://m.blog.naver.com/sohwei/224488941612',
+          note: '통합검색 상단·본문에 와그자그 노출 0회. 블로그탭 27위(1건).' }
+      } }
+  ];
+
+  /* --------------------------------------------------------------- 저장 ----- */
+  var state = null;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function seedState() {
+    return {
+      version: 1,
+      kind: 'blog-rank-dashboard',
+      seedMergedAt: BLOG_MEASURED_AT,
+      clients: clone(SEED_CLIENTS),
+      keywords: clone(SEED_KEYWORDS)
+    };
+  }
+
+  function load() {
+    var base = seedState();
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+    if (!raw) { state = base; save(); return; }
+    try {
+      var stored = JSON.parse(raw);
+      if (!stored || !stored.keywords) throw new Error('empty');
+      /* 새 날짜 실측값 병합: 이미 있는 기록(수동 입력 포함)은 건드리지 않는다. */
+      if (stored.seedMergedAt !== BLOG_MEASURED_AT) {
+        SEED_KEYWORDS.forEach(function (sk) {
+          var tk = stored.keywords.filter(function (k) { return k.id === sk.id; })[0];
+          if (!tk) { stored.keywords.push(clone(sk)); return; }
+          Object.keys(sk.records || {}).forEach(function (d) {
+            if (!tk.records[d] || !tk.records[d].manual) tk.records[d] = clone(sk.records[d]);
+          });
+        });
+        SEED_CLIENTS.forEach(function (sc) {
+          var tc = stored.clients.filter(function (c) { return c.slug === sc.slug; })[0];
+          if (!tc) stored.clients.push(clone(sc));
+        });
+        stored.seedMergedAt = BLOG_MEASURED_AT;
+      }
+      state = stored;
+    } catch (e) {
+      state = base;
+    }
+    save();
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가(사생활 모드) */ }
+  }
+
+  /* --------------------------------------------------------------- 유틸 ----- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtDate(d) {
+    if (!d) return '–';
+    var p = d.split('-');
+    var w = ['일', '월', '화', '수', '목', '금', '토'][new Date(d + 'T00:00:00').getDay()];
+    return p[0] + '.' + p[1] + '.' + p[2] + ' (' + w + ')';
+  }
+  function clientOf(slug) { return (state.clients || []).filter(function (c) { return c.slug === slug; })[0]; }
+  function keywordsOf(slug) {
+    return state.keywords.filter(function (k) {
+      return k.active !== false && (!slug || k.client === slug);
+    });
+  }
+  function record(k, date) { return (k.records || {})[date] || null; }
+  function measuredDates() {
+    var set = {};
+    state.keywords.forEach(function (k) {
+      Object.keys(k.records || {}).forEach(function (d) { set[d] = 1; });
+    });
+    return Object.keys(set).sort();
+  }
+  function prevDateOf(date) {
+    var ds = measuredDates().filter(function (d) { return d < date; });
+    return ds.length ? ds[ds.length - 1] : null;
+  }
+  function exposed(r) {
+    if (!r) return false;
+    return !!(r.top || r.body != null || (r.tier != null && r.tier <= 30));
+  }
+  function deltaOf(cur, prev) {
+    if (!cur || !cur.tier || !prev || !prev.tier) return null;
+    return prev.tier - cur.tier; /* +면 순위 상승 */
+  }
+
+  function summary(slug, date) {
+    var kws = keywordsOf(slug);
+    var rows = kws.map(function (k) {
+      var r = record(k, date);
+      var p = prevDateOf(date);
+      return { kw: k, rec: r, prev: p ? record(k, p) : null, delta: deltaOf(r, p ? record(k, p) : null) };
+    });
+    var exposedRows = rows.filter(function (x) { return x.rec && exposed(x.rec); });
+    var tiers = rows.filter(function (x) { return x.rec && x.rec.tier != null; }).map(function (x) { return x.rec.tier; });
+    var up = rows.filter(function (x) { return x.delta != null && x.delta > 0; }).length;
+    var down = rows.filter(function (x) { return x.delta != null && x.delta < 0; }).length;
+    return {
+      total: rows.length,
+      exposed: exposedRows.length,
+      bestTier: tiers.length ? Math.min.apply(null, tiers) : null,
+      tierCount: rows.reduce(function (s, x) { return s + (x.rec && x.rec.tierCount ? x.rec.tierCount : 0); }, 0),
+      up: up, down: down, rows: rows
+    };
+  }
+
+  /* --------------------------------------------------------------- UI ------- */
+  var ui = { slug: 'all', date: BLOG_MEASURED_AT };
+
+  function toneOf(slug) {
+    var c = clientOf(slug);
+    return (c && c.tone) || '#2f4bff';
+  }
+
+  function kpiHTML(s, label) {
+    function card(lab, val, unit, em) {
+      return '<div class="bstat"><span>' + esc(lab) + '</span><b>' + val + (unit ? '<small>' + unit + '</small>' : '') + '</b><em>' + em + '</em></div>';
+    }
+    var best = s.bestTier == null ? '–' : s.bestTier;
+    var rate = s.total ? Math.round(s.exposed / s.total * 100) : 0;
+    return '<div class="bstats">' +
+      card('관리 키워드', s.total, '개', esc(label || '업체 전체')) +
+      card('노출 키워드', s.exposed, '개', '노출률 ' + rate + '%') +
+      card('최고 블로그탭', best, s.bestTier == null ? '' : '위', '30위 내 기준') +
+      card('30위 내 글', s.tierCount, '건', '블로그 탭 첫 페이지') +
+      card('직전 대비', '<span class="up">▲' + s.up + '</span> <span class="down">▼' + s.down + '</span>', '', '순위 상승 · 하락')
+      + '</div>';
+  }
+
+  function statusChip(r) {
+    if (!r) return '<span class="bchip none">미확인</span>';
+    if (!exposed(r)) return '<span class="bchip none">미노출</span>';
+    return '<span class="bchip on">노출</span>';
+  }
+
+  function tierHTML(r) {
+    if (!r || r.tier == null) return '<span class="brank none">30위 밖</span>';
+    var cls = r.tier <= 10 ? 'top' : r.tier <= 20 ? 'mid' : 'low';
+    return '<span class="brank ' + cls + '">' + r.tier + '위</span>' +
+      (r.tierCount > 1 ? ' <small class="tierCount">' + r.tierCount + '건</small>' : '');
+  }
+
+  function deltaHTML(d) {
+    if (d == null) return '<span class="bdelta none">–</span>';
+    if (d > 0) return '<span class="bdelta up">▲' + d + '</span>';
+    if (d < 0) return '<span class="bdelta down">▼' + Math.abs(d) + '</span>';
+    return '<span class="bdelta same">–</span>';
+  }
+
+  function linkHTML(r) {
+    if (!r || !r.title) return '<span class="tiny">–</span>';
+    return '<a class="bpost" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a>';
+  }
+
+  function renderTable(s, date) {
+    if (!s.rows.length) {
+      return '<div class="bempty"><b>등록된 키워드가 없습니다.</b><p>관리자 화면에서 업체·키워드를 추가해 주세요.</p></div>';
+    }
+    var head = '<tr><th>업체</th><th>키워드</th><th>통합검색 상단</th><th>통합검색 본문</th><th>블로그탭 30위 내</th><th>직전 대비</th><th>대표 노출글</th><th>비고</th></tr>';
+    var body = s.rows.map(function (x) {
+      var r = x.rec, c = clientOf(x.kw.client);
+      var top = !r ? '<span class="tiny">–</span>'
+        : (r.top ? '<span class="bhit">' + esc(r.top) + '</span>'
+          : (r.topNote ? '<span class="tiny">' + esc(r.topNote) + ' <i>· 상단 미노출</i></span>' : '<span class="tiny">미노출</span>'));
+      var bodyTxt = !r ? '<span class="tiny">–</span>'
+        : (r.body != null ? '<span class="bhit">블로그 ' + r.body + '번째</span>' : '<span class="tiny">미노출</span>');
+      return '<tr>' +
+        '<td class="bc"><i class="dot" style="background:' + esc(toneOf(x.kw.client)) + '"></i>' + esc(c ? c.name : x.kw.client) + '</td>' +
+        '<td><b>' + esc(x.kw.keyword) + '</b><div class="bsub">목표 ' + x.kw.target + '위 · ' + esc(kwDateState(x.kw, date)) + '</div></td>' +
+        '<td>' + top + '</td>' +
+        '<td>' + bodyTxt + '</td>' +
+        '<td>' + tierHTML(r) + '</td>' +
+        '<td>' + deltaHTML(x.delta) + '</td>' +
+        '<td class="bpostcell">' + linkHTML(r) + '</td>' +
+        '<td class="bnote">' + (r ? esc(r.note || '') : '') + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<div class="btable-wrap"><table class="btable"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+  }
+
+  function kwDateState(k, date) {
+    var r = record(k, date);
+    if (!r) return '기록 없음';
+    return r.manual ? '수동 입력' : '자동 실측';
+  }
+
+  function renderCards(s, date) {
+    if (!s.rows.length) return '<div class="bempty"><b>등록된 키워드가 없습니다.</b></div>';
+    return '<div class="bcards">' + s.rows.map(function (x) {
+      var r = x.rec, c = clientOf(x.kw.client);
+      return '<article class="bcard" style="--tone:' + esc(toneOf(x.kw.client)) + '">' +
+        '<header><span class="bl">' + esc(c ? c.short : x.kw.client) + '</span>' + statusChip(r) + '</header>' +
+        '<h3>' + esc(x.kw.keyword) + '</h3>' +
+        '<div class="bcard-ranks">' +
+          '<div><span>상단</span><b>' + (!r ? '–' : (r.top ? esc(r.top) : (r.topNote ? esc(r.topNote) : '미노출'))) + '</b></div>' +
+          '<div><span>본문</span><b>' + (!r ? '–' : (r.body != null ? '블로그 ' + r.body + '번째' : '미노출')) + '</b></div>' +
+          '<div><span>블로그탭</span><b>' + (tierHTML(r)) + deltaHTML(x.delta) + '</b></div>' +
+        '</div>' +
+        (r && r.title ? '<a class="bpost" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a>' : '') +
+        (r && r.note ? '<p class="bnote sm">' + esc(r.note) + '</p>' : '') +
+        '</article>';
+    }).join('') + '</div>';
+  }
+
+  function renderFilters() {
+    var chips = '<button class="chip' + (ui.slug === 'all' ? ' on' : '') + '" data-bact="filter" data-slug="all">전체 <i>' + keywordsOf(null).length + '</i></button>' +
+      state.clients.map(function (c) {
+        var n = keywordsOf(c.slug).length;
+        return '<button class="chip' + (ui.slug === c.slug ? ' on' : '') + '" data-bact="filter" data-slug="' + esc(c.slug) + '">' +
+          '<i class="dot" style="background:' + esc(c.tone) + '"></i>' + esc(c.name) + ' <i>' + n + '</i></button>';
+      }).join('');
+    var dates = measuredDates().slice().reverse();
+    var opts = dates.map(function (d) {
+      return '<option value="' + d + '"' + (d === ui.date ? ' selected' : '') + '>' + fmtDate(d) + (d === BLOG_MEASURED_AT ? ' · 최신' : '') + '</option>';
+    }).join('');
+    if (!dates.length) opts = '<option>–</option>';
+    return '<div class="bfilters"><div class="chips">' + chips + '</div>' +
+      '<label class="select"><span class="sr-only">기준일</span><select id="blogDate">' + opts + '</select></label>' +
+      '</div>' +
+      '<div class="filter-meta"><span id="blogSummary">' + esc(fmtDate(ui.date)) + ' · 네이버 모바일 통합검색·블로그탭 실측</span>' +
+      '<button class="btn-link" data-bact="reset">필터 초기화</button></div>';
+  }
+
+  function renderAdmin() {
+    var rows = state.clients.map(function (c) {
+      var n = keywordsOf(c.slug).length;
+      return '<tr><td><b>' + esc(c.name) + '</b><div class="bsub">' + esc(c.area) + '</div></td>' +
+        '<td data-l="링크"><code>' + esc(c.slug) + '</code></td>' +
+        '<td data-l="키워드">' + n + '개</td>' +
+        '<td data-l="PIN"><code>PIN ' + esc(c.pin || DEFAULT_PIN) + '</code></td>' +
+        '<td data-l="" class="acts">' +
+          '<button class="btn sm ghost" data-bact="copy-link" data-slug="' + esc(c.slug) + '">링크 복사</button>' +
+          '<button class="btn sm ghost" data-bact="copy-pin" data-slug="' + esc(c.slug) + '">PIN 복사</button>' +
+          '<button class="btn sm ghost" data-bact="edit-client" data-slug="' + esc(c.slug) + '">수정</button>' +
+        '</td></tr>';
+    }).join('');
+
+    var kwRows = state.keywords.map(function (k) {
+      var c = clientOf(k.client);
+      var n = Object.keys(k.records || {}).length;
+      return '<tr><td>' + esc(c ? c.name : k.client) + '</td><td><b>' + esc(k.keyword) + '</b></td>' +
+        '<td data-l="목표">' + k.target + '위</td><td data-l="기록">' + n + '일</td>' +
+        '<td data-l="" class="acts">' +
+          '<button class="btn sm ghost" data-bact="edit-kw" data-id="' + esc(k.id) + '">수정</button>' +
+          '<button class="btn sm ghost" data-bact="del-kw" data-id="' + esc(k.id) + '">삭제</button>' +
+        '</td></tr>';
+    }).join('');
+
+    return '<div class="badmin">' +
+      '<div class="card bblock">' +
+        '<div class="card-head"><div><h2>업체 · 클라이언트 링크</h2><p>전용 링크로 열면 해당 업체 리포트만 PIN 잠금 뒤에 표시됩니다. 기본 PIN은 ' + DEFAULT_PIN + '입니다.</p></div>' +
+        '<button class="btn sm primary" data-bact="add-client">업체 추가</button></div>' +
+        '<div class="btable-wrap"><table class="btable admin"><thead><tr><th>업체</th><th>slug</th><th>키워드</th><th>PIN</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="bhint">링크 형식: <code>' + esc(location.origin + location.pathname) + '?client=&lt;slug&gt;</code> · PIN은 업체별로 바꿀 수 있습니다.</p>' +
+      '</div>' +
+      '<div class="card bblock">' +
+        '<div class="card-head"><div><h2>키워드 · 오늘 순위 입력</h2><p>키워드를 추가하고, 오늘 실측값을 직접 입력·수정할 수 있습니다.</p></div>' +
+        '<span class="ha"><button class="btn sm ghost" data-bact="quick-input">오늘 순위 입력</button><button class="btn sm primary" data-bact="add-kw">키워드 추가</button></span></div>' +
+        '<div class="btable-wrap"><table class="btable admin"><thead><tr><th>업체</th><th>키워드</th><th>목표</th><th>기록</th><th></th></tr></thead><tbody>' + kwRows + '</tbody></table></div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function render() {
+    var s = summary(ui.slug === 'all' ? null : ui.slug, ui.date);
+    var label = ui.slug === 'all' ? '전체 업체' : (clientOf(ui.slug) || {}).name;
+    var host = document.getElementById('blogHost');
+    if (!host) return;
+    host.innerHTML =
+      kpiHTML(s, label) +
+      '<div class="card filter-card">' + renderFilters() + '</div>' +
+      '<div class="card btable-card">' +
+        '<div class="card-head"><div><h2>블로그 상위노출 <span class="count">' + s.rows.length + '개 키워드</span></h2>' +
+        '<p>‘통합검색 상단’은 AI 인기글 카드, ‘본문’은 통합검색 본문 블로그 글 순번, ‘블로그탭’은 블로그 탭 1~30위입니다. 순위 배지를 누르면 그 날짜 값을 바로 고칠 수 있습니다.</p></div>' +
+        '<div class="head-actions"><button class="btn sm ghost" data-bact="quick-input">오늘 순위 입력</button><button class="btn sm dark" data-bact="print">인쇄</button></div></div>' +
+        '<div id="blogTableDesktop" class="only-desktop">' + renderTable(s, ui.date) + '</div>' +
+        '<div id="blogTableMobile" class="only-mobile">' + renderCards(s, ui.date) + '</div>' +
+      '</div>' +
+      '<div id="blogAdmin">' + renderAdmin() + '</div>';
+    var sel = document.getElementById('blogDate');
+    if (sel) sel.addEventListener('change', function () { ui.date = this.value; render(); });
+  }
+
+  /* ------------------------------------------------------------- 관리 폼 ---- */
+  function modal(title, sub, body, foot) {
+    var root = document.getElementById('blogModal');
+    root.innerHTML = '<div class="bmodal-backdrop" data-bclose="1"><div class="bmodal" role="dialog" aria-modal="true">' +
+      '<header><div><h3>' + title + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' +
+      '<button class="icon-btn" data-bclose="1" aria-label="닫기">✕</button></header>' +
+      '<div class="bbody">' + body + '</div>' +
+      '<footer>' + foot + '</footer></div></div>';
+    document.body.classList.add('modal-open');
+  }
+  function closeModal() {
+    var root = document.getElementById('blogModal');
+    if (root) root.innerHTML = '';
+    document.body.classList.remove('modal-open');
+  }
+
+  function todayInput() { return new Date().toISOString().slice(0, 10); }
+  function inputDate() { return measuredDates().indexOf(BLOG_MEASURED_AT) >= 0 ? BLOG_MEASURED_AT : todayInput(); }
+
+  function openQuickInput() {
+    var list = keywordsOf(ui.slug === 'all' ? null : ui.slug);
+    if (!list.length) { toast('키워드를 먼저 추가해 주세요.'); return; }
+    var d = ui.date;
+    var rows = list.map(function (k) {
+      var r = record(k, d) || {};
+      return '<tr data-kw="' + esc(k.id) + '">' +
+        '<td>' + esc(k.keyword) + '</td>' +
+        '<td><input type="text" class="q-top" value="' + esc(r.top || '') + '" placeholder="예: 인기글 5번째 카드"></td>' +
+        '<td><input type="number" class="q-body" min="1" max="100" value="' + (r.body != null ? r.body : '') + '" placeholder="–"></td>' +
+        '<td><input type="number" class="q-tier" min="1" max="30" value="' + (r.tier != null ? r.tier : '') + '" placeholder="30위 밖"></td>' +
+        '<td><input type="number" class="q-cnt" min="0" max="30" value="' + (r.tierCount || '') + '" placeholder="0"></td>' +
+        '<td><input type="text" class="q-title" value="' + esc(r.title || '') + '" placeholder="대표 노출글 제목"></td>' +
+        '<td><input type="url" class="q-url" value="' + esc(r.url || '') + '" placeholder="https://m.blog.naver.com/..."></td>' +
+        '</tr>';
+    }).join('');
+    modal('블로그 순위 입력', esc(fmtDate(d)) + ' · ' + list.length + '개 키워드',
+      '<p class="bhint">비워 두면 ‘미노출’로 저장됩니다. 블로그탭은 1~30만 입력하세요(30위 밖은 비움).</p>' +
+      '<div class="btable-wrap"><table class="btable qi"><thead><tr><th>키워드</th><th>상단</th><th>본문</th><th>블로그탭</th><th>건수</th><th>대표 글</th><th>URL</th></tr></thead><tbody>' + rows + '</tbody></table></div>',
+      '<button class="btn ghost" data-bclose="1">취소</button><button class="btn primary" id="bqSave">저장</button>');
+    document.getElementById('bqSave').addEventListener('click', function () {
+      var n = 0;
+      Array.prototype.forEach.call(document.querySelectorAll('.btable.qi tbody tr'), function (tr) {
+        var k = state.keywords.filter(function (x) { return x.id === tr.dataset.kw; })[0];
+        if (!k) return;
+        k.records = k.records || {};
+        var top = tr.querySelector('.q-top').value.trim();
+        var body = tr.querySelector('.q-body').value.trim();
+        var tier = tr.querySelector('.q-tier').value.trim();
+        var cnt = tr.querySelector('.q-cnt').value.trim();
+        var title = tr.querySelector('.q-title').value.trim();
+        var url = tr.querySelector('.q-url').value.trim();
+        if (!top && !body && !tier && !title && !url) { delete k.records[d]; n++; return; }
+        k.records[d] = {
+          top: top || null, body: body ? Number(body) : null,
+          tier: tier ? Number(tier) : null, tierCount: cnt ? Number(cnt) : (tier ? 1 : 0),
+          status: (top || body || tier) ? '노출' : '미노출',
+          title: title || '', url: url || '', note: '수동 입력', manual: true
+        };
+        n++;
+      });
+      save(); closeModal(); render(); toast(n + '개 키워드를 저장했습니다.');
+    });
+  }
+
+  function openKeywordForm(id) {
+    var k = id ? state.keywords.filter(function (x) { return x.id === id; })[0] : null;
+    var opts = state.clients.map(function (c) {
+      return '<option value="' + esc(c.slug) + '"' + (k && k.client === c.slug ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+    }).join('');
+    modal(k ? '키워드 수정' : '키워드 추가', k ? esc(k.keyword) : '업체와 키워드를 등록합니다.',
+      '<div class="bform">' +
+        '<label>업체<select id="bkClient">' + opts + '</select></label>' +
+        '<label>키워드<input id="bkText" value="' + esc(k ? k.keyword : '') + '" placeholder="예: 더현대서울 맛집"></label>' +
+        '<label>목표 순위<input id="bkTarget" type="number" min="1" max="30" value="' + (k ? k.target : 10) + '"></label>' +
+        '<label class="chk"><input type="checkbox" id="bkActive"' + (!k || k.active !== false ? ' checked' : '') + '> 추적 사용</label>' +
+      '</div>',
+      '<button class="btn ghost" data-bclose="1">취소</button><button class="btn primary" id="bkSave">' + (k ? '저장' : '추가') + '</button>');
+    document.getElementById('bkSave').addEventListener('click', function () {
+      var text = document.getElementById('bkText').value.trim();
+      if (!text) { alert('키워드를 입력해 주세요.'); return; }
+      var data = {
+        client: document.getElementById('bkClient').value, keyword: text,
+        target: Number(document.getElementById('bkTarget').value) || 10,
+        active: document.getElementById('bkActive').checked
+      };
+      if (k) {
+        k.client = data.client; k.keyword = data.keyword; k.target = data.target; k.active = data.active;
+      } else {
+        state.keywords.push({ id: 'bk-' + Date.now().toString(36), client: data.client, keyword: data.keyword,
+          target: data.target, active: data.active, records: {} });
+      }
+      save(); closeModal(); render(); toast(k ? '키워드를 수정했습니다.' : '키워드를 추가했습니다.');
+    });
+  }
+
+  function openClientForm(slug) {
+    var c = slug ? clientOf(slug) : null;
+    modal(c ? '업체 수정' : '업체 추가', c ? esc(c.name) : '클라이언트 업체와 PIN을 등록합니다.',
+      '<div class="bform">' +
+        '<label>업체명<input id="bcName" value="' + esc(c ? c.name : '') + '" placeholder="예: 로바 더현대서울점"></label>' +
+        '<label>표시 이름<input id="bcShort" value="' + esc(c ? c.short : '') + '" placeholder="예: 로바"></label>' +
+        '<label>주소·위치<input id="bcArea" value="' + esc(c ? c.area : '') + '"></label>' +
+        '<label>링크 slug<input id="bcSlug" value="' + esc(c ? c.slug : '') + '" placeholder="예: rova" ' + (c ? 'readonly' : '') + '></label>' +
+        '<label>PIN (4자리)<input id="bcPin" inputmode="numeric" maxlength="4" value="' + esc(c ? (c.pin || DEFAULT_PIN) : DEFAULT_PIN) + '"></label>' +
+        '<label>플레이스 지점 ID<input id="bcPlace" value="' + esc(c ? (c.placeBranchId || '') : '') + '" placeholder="예: b-wagzag (없으면 비움)"></label>' +
+      '</div>',
+      '<button class="btn ghost" data-bclose="1">취소</button><button class="btn primary" id="bcSave">' + (c ? '저장' : '추가') + '</button>');
+    document.getElementById('bcSave').addEventListener('click', function () {
+      var name = document.getElementById('bcName').value.trim();
+      var slugVal = document.getElementById('bcSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+      var pin = document.getElementById('bcPin').value.replace(/\D/g, '').slice(0, 4);
+      if (!name || !slugVal) { alert('업체명과 slug를 입력해 주세요.'); return; }
+      if (pin.length !== 4) { alert('PIN은 숫자 4자리로 입력해 주세요.'); return; }
+      var data = {
+        name: name, short: document.getElementById('bcShort').value.trim() || name,
+        area: document.getElementById('bcArea').value.trim(), slug: slugVal, pin: pin,
+        placeBranchId: document.getElementById('bcPlace').value.trim(),
+        tone: c ? c.tone : ['#2f4bff', '#0b9b6b', '#e2557b', '#7a2ff2', '#f5a524'][state.clients.length % 5]
+      };
+      if (c) {
+        Object.keys(data).forEach(function (k2) { c[k2] = data[k2]; });
+      } else {
+        if (clientOf(slugVal)) { alert('이미 사용 중인 slug입니다.'); return; }
+        state.clients.push(data);
+      }
+      save(); closeModal(); render(); toast(c ? '업체를 수정했습니다.' : '업체를 추가했습니다.');
+    });
+  }
+
+  function clientURL(slug) {
+    return location.origin + location.pathname + '?client=' + encodeURIComponent(slug);
+  }
+
+  function copy(text, msg) {
+    function done() { toast(msg); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacy(text, done); });
+    } else legacy(text, done);
+  }
+  function legacy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { alert(text); }
+    ta.remove();
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('blogToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'btoast on';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'btoast'; }, 2600);
+  }
+
+  /* ------------------------------------------------------- 클라이언트 모드 --- */
+  var client = { slug: null, unlocked: false };
+
+  function clientQuery() {
+    var m = /[?&]client=([^&]+)/.exec(location.search);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function placeBlock(slug) {
+    var c = clientOf(slug);
+    if (!c || !c.placeBranchId) return '';
+    var S = window.Store, V = window.Views;
+    if (!S || !S.state) return '';
+    var kws = (S.state.keywords || []).filter(function (k) { return k.branchId === c.placeBranchId; });
+    if (!kws.length) return '';
+    var date = S.today();
+    var rows = kws.map(function (k) {
+      var r = S.rowOf(k, date);
+      return '<tr><td>' + esc(k.text) + '</td><td>' + (V ? V.rankBadge(r) : (r.rank == null ? '권외' : r.rank + '위')) + '</td>' +
+        '<td>' + (V ? V.deltaPill(r.delta) : '') + '</td></tr>';
+    }).join('');
+    return '<section class="cblk"><h2>네이버 플레이스 순위 <span>같은 매장 · ' + esc(S.fmtDate(date)) + ' 기준</span></h2>' +
+      '<div class="btable-wrap"><table class="btable"><thead><tr><th>키워드</th><th>플레이스 순위</th><th>전일 대비</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="bhint">네이버 모바일 플레이스 검색 결과(광고 카드·추천 캐러셀 제외) 기준입니다.</p></section>';
+  }
+
+  function renderClient() {
+    var c = clientOf(client.slug);
+    var root = document.getElementById('clientRoot');
+    if (!root) return;
+    if (!c) {
+      root.innerHTML = '<div class="client-wrap"><div class="client-card"><h1>리포트를 찾을 수 없습니다</h1>' +
+        '<p>링크 주소의 <code>client</code> 값을 확인해 주세요.</p></div></div>';
+      return;
+    }
+    if (!client.unlocked) {
+      root.innerHTML = '<div class="client-wrap"><div class="client-card pin">' +
+        '<span class="eyebrow"><i class="dot"></i>GROWTH KOREA · DAILY BLOG REPORT</span>' +
+        '<h1>' + esc(c.name) + '</h1>' +
+        '<p class="csub">블로그 상위노출 일일 리포트입니다. 전달받은 4자리 PIN을 입력해 주세요.</p>' +
+        '<form id="pinForm" autocomplete="off"><input id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="4자리 PIN">' +
+        '<button class="btn primary" type="submit">리포트 열기</button></form>' +
+        '<p class="pinerr" id="pinErr"></p>' +
+        '<p class="bhint">PIN을 잊으셨다면 담당자(그로스코리아)에게 문의해 주세요.</p>' +
+        '</div></div>';
+      var form = document.getElementById('pinForm');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = (document.getElementById('pinInput').value || '').replace(/\D/g, '');
+        if (v === String(c.pin || DEFAULT_PIN)) {
+          client.unlocked = true;
+          try { sessionStorage.setItem('gk.blogPin.' + c.slug, '1'); } catch (err) { /* noop */ }
+          renderClient();
+        } else {
+          document.getElementById('pinErr').textContent = 'PIN이 맞지 않습니다. 다시 확인해 주세요.';
+          document.getElementById('pinInput').value = '';
+        }
+      });
+      document.getElementById('pinInput').focus();
+      return;
+    }
+
+    var s = summary(c.slug, ui.date);
+    var rows = s.rows.map(function (x) {
+      var r = x.rec;
+      return '<tr><td><b>' + esc(x.kw.keyword) + '</b><div class="bsub">목표 ' + x.kw.target + '위</div></td>' +
+        '<td data-l="상단">' + (!r ? '–' : (r.top ? '<span class="bhit">' + esc(r.top) + '</span>' : (r.topNote ? '<span class="tiny">' + esc(r.topNote) + '</span>' : '<span class="tiny">미노출</span>'))) + '</td>' +
+        '<td data-l="본문">' + (!r ? '–' : (r.body != null ? '<span class="bhit">' + r.body + '번째</span>' : '<span class="tiny">미노출</span>')) + '</td>' +
+        '<td data-l="블로그탭">' + tierHTML(r) + ' ' + deltaHTML(x.delta) + '</td>' +
+        '<td data-l="대표 글" class="bpostcell">' + linkHTML(r) + '</td></tr>';
+    }).join('');
+
+    root.innerHTML = '<div class="client-wrap">' +
+      '<header class="client-head">' +
+        '<div class="cbrand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 18V9"/><path d="M10 18V5"/><path d="M16 18v-6"/><path d="M21 18H3"/></svg></span>' +
+        '<div><strong>그로스코리아</strong><span>GROWTH KOREA · DAILY BLOG REPORT</span></div></div>' +
+        '<div class="cwhen">' + esc(fmtDate(ui.date)) + '<small>네이버 모바일 검색 실측</small></div>' +
+      '</header>' +
+      '<section class="client-hero">' +
+        '<span class="eyebrow"><i class="dot"></i>BLOG EXPOSURE DAILY</span>' +
+        '<h1>' + esc(c.name) + '</h1>' +
+        '<p>' + esc(c.area || '') + ' · 관리 키워드 ' + s.total + '개 · <b>노출 ' + s.exposed + '개</b></p>' +
+      '</section>' +
+      kpiHTML(s, c.short) +
+      '<section class="cblk"><h2>키워드별 블로그 상위노출 <span>' + esc(fmtDate(ui.date)) + ' 기준</span></h2>' +
+        '<div class="btable-wrap"><table class="btable"><thead><tr><th>키워드</th><th>통합검색 상단</th><th>통합검색 본문</th><th>블로그탭 30위 내</th><th>대표 노출글</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="bhint">· 통합검색 상단 = AI 인기글 카드 위치 · 본문 = 통합검색 본문 블로그 글 순번 · 블로그탭 = 블로그 탭 1~30위<br>· 네이버 검색 결과는 접속 지역·시점·개인화에 따라 달라질 수 있습니다.</p>' +
+      '</section>' +
+      placeBlock(c.slug) +
+      '<footer class="client-foot"><span>그로스코리아 콘텐츠마케팅팀</span><span>문의 담당자에게 회신해 주세요</span></footer>' +
+      '<div class="client-actions no-print"><button class="btn ghost sm" id="clientPrint">인쇄 / PDF 저장</button>' +
+        '<button class="btn ghost sm" id="clientLock">다른 업체로 전환</button></div>' +
+      '</div>';
+    var pr = document.getElementById('clientPrint');
+    if (pr) pr.addEventListener('click', function () { window.print(); });
+    var lk = document.getElementById('clientLock');
+    if (lk) lk.addEventListener('click', function () {
+      client.unlocked = false;
+      try { sessionStorage.removeItem('gk.blogPin.' + c.slug); } catch (err) { /* noop */ }
+      renderClient();
+    });
+  }
+
+  function applyClientMode() {
+    var slug = clientQuery();
+    if (!slug) return false;
+    client.slug = slug;
+    document.body.classList.add('client-mode');
+    var app = document.querySelector('.app');
+    if (app) app.style.display = 'none';
+    var root = document.getElementById('clientRoot');
+    if (root) root.style.display = 'block';
+    try {
+      if (sessionStorage.getItem('gk.blogPin.' + slug) === '1') client.unlocked = true;
+    } catch (err) { /* noop */ }
+    renderClient();
+    return true;
+  }
+  window.BlogClient = { render: renderClient, apply: applyClientMode };
+
+  /* ------------------------------------------------------------- 이벤트 ---- */
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var close = e.target.closest ? e.target.closest('[data-bclose]') : null;
+      if (close) { closeModal(); return; }
+      var el = e.target.closest ? e.target.closest('[data-bact]') : null;
+      if (!el) return;
+      var act = el.getAttribute('data-bact');
+      switch (act) {
+        case 'filter': ui.slug = el.getAttribute('data-slug'); render(); break;
+        case 'reset': ui.slug = 'all'; ui.date = BLOG_MEASURED_AT; render(); break;
+        case 'quick-input': openQuickInput(); break;
+        case 'add-kw': openKeywordForm(); break;
+        case 'edit-kw': openKeywordForm(el.getAttribute('data-id')); break;
+        case 'add-client': openClientForm(); break;
+        case 'edit-client': openClientForm(el.getAttribute('data-slug')); break;
+        case 'copy-link': copy(clientURL(el.getAttribute('data-slug')), '클라이언트 링크를 복사했습니다.'); break;
+        case 'copy-pin': {
+          var c = clientOf(el.getAttribute('data-slug'));
+          copy(String((c && c.pin) || DEFAULT_PIN), 'PIN ' + ((c && c.pin) || DEFAULT_PIN) + ' 을 복사했습니다.');
+          break;
+        }
+        case 'del-kw': {
+          var id = el.getAttribute('data-id');
+          var k = state.keywords.filter(function (x) { return x.id === id; })[0];
+          if (!k) return;
+          if (!confirm('“' + k.keyword + '” 키워드와 기록을 삭제할까요?')) return;
+          state.keywords = state.keywords.filter(function (x) { return x.id !== id; });
+          save(); render(); toast('키워드를 삭제했습니다.');
+          break;
+        }
+        case 'print': window.print(); break;
+        default: break;
+      }
+    });
+
+    /* 순위 배지 클릭 → 그 키워드만 빠른 수정 */
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-bedit]') : null;
+      if (!t) return;
+      openQuickInput();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+  }
+
+  /* --------------------------------------------------------------- init ---- */
+  var inited = false;
+  function init() {
+    if (inited) return;
+    inited = true;
+    load();
+    bind();
+    if (!applyClientMode()) render();
+  }
+
+  window.Blog = {
+    init: init,
+    render: function () { if (!clientQuery()) render(); },
+    state: function () { return state; },
+    measuredAt: BLOG_MEASURED_AT,
+    clientURL: clientURL
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<script>
+/* =========================================================================
    app.js — 화면 전환 · 이벤트 · 입력 폼 · 가져오기/내보내기 · 인쇄
    ========================================================================= */
 (function () {
@@ -2690,12 +3635,13 @@ body.modal-open{overflow:hidden}
     sanitizeUI();
     if (UI.page === 'dashboard') renderDashboard();
     if (UI.page === 'manage') renderManage();
+    if (UI.page === 'blog' && window.Blog) window.Blog.render();
     if (UI.page === 'report') renderReport();
     renderMeta();
   }
 
   function setPage(page) {
-    if (['dashboard', 'manage', 'report'].indexOf(page) < 0) page = 'dashboard';
+    if (['dashboard', 'manage', 'blog', 'report'].indexOf(page) < 0) page = 'dashboard';
     UI.page = page;
     $$('.page').forEach(function (p) { p.classList.add('hidden'); });
     $('#page-' + page).classList.remove('hidden');
@@ -2706,6 +3652,7 @@ body.modal-open{overflow:hidden}
     });
     if (page === 'dashboard') renderDashboard();
     if (page === 'manage') renderManage();
+    if (page === 'blog' && window.Blog) window.Blog.render();
     if (page === 'report') renderReport();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (history.replaceState) history.replaceState(null, '', '#' + page);
@@ -3094,6 +4041,19 @@ body.modal-open{overflow:hidden}
         case 'reset-demo': confirmReset(false); break;
         case 'reset-blank': confirmReset(true); break;
         case 'report': setPage('report'); break;
+        case 'blog-client-copy':
+          if (window.Blog) copyText(window.Blog.clientURL('rova'))
+            .then(function (ok) {
+              if (ok) toast('로바 전용 링크를 복사했습니다. (PIN 1212)');
+              else toast('복사에 실패했습니다.', 'error');
+            });
+          break;
+        case 'blog-quick-input':
+          if (window.Blog) { setPage('blog'); setTimeout(function () {
+            var b = document.querySelector('[data-bact="quick-input"]');
+            if (b) b.click();
+          }, 60); }
+          break;
         case 'print': printReport(); break;
         case 'copy-kakao':
           copyText(Store.kakaoText({ brand: UI.rBrand, branch: UI.rBranch, date: UI.rDate }))
@@ -3197,7 +4157,7 @@ body.modal-open{overflow:hidden}
   function init() {
     Store.load();
     bind();
-    if (location.hash && ['#dashboard', '#manage', '#report'].indexOf(location.hash) >= 0) {
+    if (location.hash && ['#dashboard', '#manage', '#blog', '#report'].indexOf(location.hash) >= 0) {
       UI.page = location.hash.slice(1);
       $$('.page').forEach(function (p) { p.classList.add('hidden'); });
       $('#page-' + UI.page).classList.remove('hidden');
