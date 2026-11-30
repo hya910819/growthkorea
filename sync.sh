@@ -36,6 +36,13 @@ python3 "$RANK/build.py"
 mkdir -p "$DIR/rank"
 cp "$RANK/dist/place-rank-dashboard.html" "$DIR/rank/index.html"
 
+echo "== 4-1) 증거 캡처(assets/evidence) · 일일 카드 HTML 복사"
+rm -rf "$DIR/rank/assets"
+mkdir -p "$DIR/rank/assets/evidence"
+cp "$RANK"/assets/evidence/*.webp "$DIR/rank/assets/evidence/"
+mkdir -p "$DIR/rank/cards"
+cp "$RANK"/preview/daily-cards/html/*.html "$DIR/rank/cards/" 2>/dev/null || true
+
 echo "== 5) 와그자그 예약 보드 복사"
 python3 "$BOOK/build.py"
 mkdir -p "$DIR/wagzag-booking"
@@ -61,6 +68,7 @@ for f in "$DIR/vendor/three.min.js" "$DIR/vendor/gsap.min.js" "$DIR/vendor/Scrol
   [ -s "$f" ] || { echo "   ✗ 누락: $f"; exit 1; }
 done
 [ -s "$DIR/rank/index.html" ] || { echo "   ✗ 누락: rank/index.html"; exit 1; }
+[ "$(ls "$DIR"/rank/assets/evidence/*.webp 2>/dev/null | wc -l)" -ge 14 ] || { echo "   ✗ 증거 캡처 누락"; exit 1; }
 [ -s "$DIR/wagzag-booking/index.html" ] || { echo "   ✗ 누락: wagzag-booking/index.html"; exit 1; }
 [ -s "$DIR/creator/index.html" ] || { echo "   ✗ 누락: creator/index.html"; exit 1; }
 if grep -qE "<script[^>]+src=|<link[^>]+rel=\"stylesheet\"" "$DIR/creator/index.html"; then
