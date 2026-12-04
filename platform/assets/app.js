@@ -178,7 +178,8 @@
   /* ------------------------------------------------------------------ modal */
   function openModal(html, opts) {
     var root = $('#modalRoot');
-    root.innerHTML = '<div class="overlay" data-overlay><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
+    var size = (opts && opts.size === 'sm') ? ' modal--sm' : '';
+    root.innerHTML = '<div class="overlay" data-overlay><div class="modal' + size + '" role="dialog" aria-modal="true">' + html + '</div></div>';
     var ov = $('.overlay', root);
     requestAnimationFrame(function () { ov.classList.add('is-on'); });
     document.body.style.overflow = 'hidden';
@@ -941,7 +942,7 @@
   }
 
   function sampleText(c, good) {
-    var kw = (c.mainKeyword || '맛집').split(',')[0].trim();
+    var kw = (c.mainKeyword || c.store).split(',')[0].trim();
     var sub = (c.subKeyword || '데이트').split(',')[0].trim();
     var hours = (c.hours || '17:00~23:00').split('/')[0].trim();
     var addr = c.address || (c.region + ' 소재 매장 (상세 주소는 발급 가이드 참고)');
@@ -960,7 +961,7 @@
     var c = CAMP[state.reviewCmp] || CAMPS[0];
     var html = '<div class="wrap">' +
       '<div class="page-head"><div><h1>포스팅 검수</h1><p>제출된 포스팅을 체크리스트로 자동 검수하고 통과·수정요청을 판정합니다.</p></div>' +
-      '<div class="ph-right"><span class="tag tag--line">검수 이력 ' + (S.inspections || []).length + '건</span></div></div>' +
+      '<div class="ph-right"><span class="tag tag--line" id="reviewCount">검수 이력 ' + (S.inspections || []).length + '건</span></div></div>' +
       '<div class="review-grid">' +
       '<div class="panel"><div class="panel-head"><h3>검수 실행</h3><span class="tag tag--mint">자동 체크리스트 8항목</span></div><div class="panel-body">' +
       '<form id="reviewForm" novalidate>' +
@@ -1087,7 +1088,7 @@
       '<div class="field"><label for="hTo">종료 시간</label><input class="input" type="time" id="hTo" value="' + to + '"></div></div>' +
       '<div class="note-strip">' + icon('info') + '<span>설정한 시간은 1시간 단위 타임슬롯으로 만들어집니다. 캠페인별로 저장되며 이 브라우저에 유지됩니다.</span></div>' +
       '<div class="modal-actions"><button type="button" class="btn btn--ghost" data-action="close-modal">취소</button><button type="submit" class="btn">설정 저장</button></div>' +
-      '</form></div>');
+      '</form></div>', { size: 'sm' });
   }
 
   function saveHours(form) {
@@ -1386,6 +1387,8 @@
       if (hb) hb.innerHTML = reviewHistoryHTML();
       var badge = $('#reviewBadge');
       if (badge) { badge.textContent = S.inspections.length; badge.style.display = 'inline-flex'; }
+      var rcnt = $('#reviewCount');
+      if (rcnt) rcnt.textContent = '검수 이력 ' + S.inspections.length + '건';
 
     }
   }
