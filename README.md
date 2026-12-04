@@ -1,6 +1,6 @@
 # 그로스코리아 — 회사 홈페이지 · 플레이스 순위 대시보드 · 크리에이터스
 
-그로스코리아(GROWTH KOREA) GitHub Pages 배포 저장소입니다. 페이지 네 개를 함께 게시합니다.
+그로스코리아(GROWTH KOREA) GitHub Pages 배포 저장소입니다. 페이지 다섯 개를 함께 게시합니다.
 
 | 주소 | 페이지 | 원본 |
 |---|---|---|
@@ -8,6 +8,7 @@
 | `https://hya910819.github.io/growthkorea/rank/` | 지점별 네이버 플레이스 순위 관리 대시보드 | `work/place-rank-dashboard/dist/place-rank-dashboard.html` |
 | `https://hya910819.github.io/growthkorea/wagzag-booking/` | 와그자그 교동점 직원용 예약 보드 (PIN 잠금) | `work/wagzag-booking/dist/wagzag-booking.html` |
 | `https://hya910819.github.io/growthkorea/creator/` | 크리에이터스 — 크리에이터 모집 플랫폼 (1차 시연) | `work/creator-platform/dist/index.html` |
+| `https://hya910819.github.io/growthkorea/platform/` | GROSS PASS — 체험단 모집·방문·검수·성과 플랫폼 | `work/gross-pass/src/` (`build.py`) |
 
 > 회사 영문 표기는 **GROWTH KOREA**입니다(`GROSS` 아님).
 
@@ -21,6 +22,7 @@ growthkorea-pages/
 ├─ rank/index.html     순위 대시보드 단일 파일 (CSS·JS 인라인, 외부 요청 0건)
 ├─ wagzag-booking/index.html  와그자그 예약 보드 단일 파일 (예약 데이터는 PIN 기반 암호문)
 ├─ creator/index.html  크리에이터스 모집 플랫폼 단일 파일 (외부 요청 0건, localStorage)
+├─ platform/           GROSS PASS 체험단 플랫폼 (index.html + assets/ 5파일 + 로고)
 ├─ .nojekyll           GitHub Pages의 Jekyll 처리 생략
 ├─ sync.sh             원본 → 배포본 동기화 (커밋·푸시 없음)
 ├─ deploy.sh           sync → 커밋 → main·gh-pages 푸시 → 접속 확인

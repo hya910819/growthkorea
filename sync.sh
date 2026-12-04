@@ -53,6 +53,9 @@ python3 "$DIR/../creator-platform/build.py"
 mkdir -p "$DIR/creator"
 cp "$DIR/../creator-platform/dist/index.html" "$DIR/creator/index.html"
 
+echo "== 6-1) GROSS PASS 체험단 플랫폼 빌드·복사"
+python3 "$DIR/../gross-pass/build.py"
+
 echo "== 7) 점검"
 grep -q "$MATETRIP_URL" "$DIR/index.html" || { echo "   ✗ 메이트립 링크가 없습니다"; exit 1; }
 if grep -q "gross-experience-site" "$DIR/index.html"; then
@@ -71,7 +74,10 @@ done
 [ "$(ls "$DIR"/rank/assets/evidence/*.webp 2>/dev/null | wc -l)" -ge 14 ] || { echo "   ✗ 증거 캡처 누락"; exit 1; }
 [ -s "$DIR/wagzag-booking/index.html" ] || { echo "   ✗ 누락: wagzag-booking/index.html"; exit 1; }
 [ -s "$DIR/creator/index.html" ] || { echo "   ✗ 누락: creator/index.html"; exit 1; }
+[ -s "$DIR/platform/index.html" ] || { echo "   ✗ 누락: platform/index.html"; exit 1; }
+[ -s "$DIR/platform/assets/data.js" ] || { echo "   ✗ 누락: platform/assets/data.js"; exit 1; }
+[ -f "$DIR/platform/assets/logo/logo-h-black-sm.png" ] || { echo "   ✗ 누락: platform 로고"; exit 1; }
 if grep -qE "<script[^>]+src=|<link[^>]+rel=\"stylesheet\"" "$DIR/creator/index.html"; then
   echo "   ✗ creator/index.html 에 외부 스크립트·스타일 참조가 있습니다"; exit 1
 fi
-echo "   완료 · index.html $(wc -c < "$DIR/index.html" | tr -d ' ') bytes · assets $(ls "$DIR"/assets | wc -l | tr -d ' ')개 · rank $(wc -c < "$DIR/rank/index.html" | tr -d ' ') bytes · wagzag-booking $(wc -c < "$DIR/wagzag-booking/index.html" | tr -d ' ') bytes · creator $(wc -c < "$DIR/creator/index.html" | tr -d ' ') bytes"
+echo "   완료 · index.html $(wc -c < "$DIR/index.html" | tr -d ' ') bytes · assets $(ls "$DIR"/assets | wc -l | tr -d ' ')개 · rank $(wc -c < "$DIR/rank/index.html" | tr -d ' ') bytes · wagzag-booking $(wc -c < "$DIR/wagzag-booking/index.html" | tr -d ' ') bytes · creator $(wc -c < "$DIR/creator/index.html" | tr -d ' ') bytes · platform $(wc -c < "$DIR/platform/index.html" | tr -d ' ') bytes"

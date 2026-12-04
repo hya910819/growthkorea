@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GROSS PASS · 그로스코리아 체험단 플랫폼</title>
+<meta name="description" content="체험단 모집·신청·선정·방문·포스팅 검수·성과 리포트까지 한 곳에서 관리하는 그로스코리아 체험단 플랫폼">
+<meta name="theme-color" content="#4F46E5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234F46E5'/><path d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#/explore" aria-label="GROSS PASS 홈">
+      <img src="assets/logo/logo-h-black-sm.png" alt="GROSSKOREA">
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-name" id="brandName">GROSS PASS</span>
+    </a>
+    <nav class="tabs" id="navTabs" aria-label="주요 메뉴">
+      <button class="tab" data-tab="explore" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="lbl">캠페인 탐색</span>
+      </button>
+      <button class="tab" data-tab="calendar" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="lbl">방문 캘린더</span>
+      </button>
+      <button class="tab" data-tab="admin" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg><span class="lbl">관리자 콘솔</span>
+      </button>
+      <button class="tab" data-tab="review" type="button">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg><span class="lbl">포스팅 검수</span><span class="tab-badge" id="reviewBadge">0</span>
+      </button>
+      <button class="tab" data-tab="report" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg><span class="lbl">성과 리포트</span>
+      </button>
+    </nav>
+    <div class="topbar-right">
+      <span class="mode-chip" id="modeChip"><i></i>데모 데이터</span>
+      <button class="top-link" type="button" id="guideBtn">이용 안내</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div>
+      <div class="f-brand">
+        <img src="assets/logo/logo-h-black-sm.png" alt="GROSSKOREA">
+        <span class="brand-name" style="font-size:13px">GROSS PASS</span>
+      </div>
+      <div class="f-t" style="margin-top:10px">
+        <b>그로스코리아 · 체험단 운영 플랫폼</b>
+        대구 중구 · 블로그 체험단 모집·선정·방문·검수·성과 관리<br>
+        시드 데이터: 2026-12-04 통합 관리 대장 기준 (개인정보 마스킹 처리)
+      </div>
+    </div>
+    <div class="f-links">
+      <a href="#/explore">캠페인</a>
+      <a href="#/calendar">방문 캘린더</a>
+      <a href="#/admin">관리자 콘솔</a>
+      <a href="#/review">포스팅 검수</a>
+      <a href="#/report">성과 리포트</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<div id="drawerRoot"></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
