@@ -305,7 +305,7 @@
         ? '<div class="gauge-top"><span>신청 <b>' + total + '</b> / 정원 ' + c.capacity + '</span><span class="pct">' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>'
         : '<div class="gauge-top"><span>신청 <b>' + total + '</b>명</span><span class="pct" style="color:var(--mint-600)">' + esc(c.quotaText) + '</span></div><div class="bar bar--open"></div>') +
       '</div>' +
-      '<div class="camp-foot"><span class="camp-deadline">' + icon('clock') + esc(d.text) + ' · ' + esc(c.hours ? c.hours.split('/')[0].trim() : '시간 협의') + '</span>' +
+      '<div class="camp-foot"><span class="camp-deadline">' + icon('clock') + '<span>' + esc(d.text) + ' · ' + esc(c.hours ? c.hours.split('/')[0].trim() : '시간 협의') + '</span></span>' +
       '<button type="button" class="btn btn--sm' + (open ? '' : ' btn--quiet') + '" data-action="open-apply" data-cmp="' + c.id + '">' + (open ? '신청하기' : '모집 종료') + '</button></div>' +
       '</article>';
   }

@@ -270,7 +270,8 @@ select.sel{
 .bar.bar--open{background:repeating-linear-gradient(90deg,#E7F9F1 0 8px,#F6F7FB 8px 16px)}
 .camp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .camp-foot .btn{flex:0 0 auto;white-space:nowrap}
-.camp-deadline{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camp-deadline{min-width:0}
+.camp-deadline>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .camp-deadline{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
 .camp-deadline svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .dday{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:7px;letter-spacing:-.01em;white-space:nowrap}
