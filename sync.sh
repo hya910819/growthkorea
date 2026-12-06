@@ -56,6 +56,11 @@ cp "$DIR/../creator-platform/dist/index.html" "$DIR/creator/index.html"
 echo "== 6-1) GROSS PASS 체험단 플랫폼 빌드·복사"
 python3 "$DIR/../gross-pass/build.py"
 
+echo "== 6-2) 클라이언트 전용 페이지 빌드·복사"
+python3 "$DIR/../client-page/build.py"
+rm -rf "$DIR/client"
+cp -R "$DIR/../client-page/dist" "$DIR/client"
+
 echo "== 7) 점검"
 grep -q "$MATETRIP_URL" "$DIR/index.html" || { echo "   ✗ 메이트립 링크가 없습니다"; exit 1; }
 if grep -q "gross-experience-site" "$DIR/index.html"; then
@@ -76,6 +81,8 @@ done
 [ -s "$DIR/creator/index.html" ] || { echo "   ✗ 누락: creator/index.html"; exit 1; }
 [ -s "$DIR/platform/index.html" ] || { echo "   ✗ 누락: platform/index.html"; exit 1; }
 [ -s "$DIR/platform/assets/data.js" ] || { echo "   ✗ 누락: platform/assets/data.js"; exit 1; }
+[ -s "$DIR/client/index.html" ] || { echo "   ✗ 누락: client/index.html"; exit 1; }
+[ -s "$DIR/client/assets/logo-h-black.png" ] || { echo "   ✗ 누락: client 로고"; exit 1; }
 [ -f "$DIR/platform/assets/logo/logo-h-black-sm.png" ] || { echo "   ✗ 누락: platform 로고"; exit 1; }
 if grep -qE "<script[^>]+src=|<link[^>]+rel=\"stylesheet\"" "$DIR/creator/index.html"; then
   echo "   ✗ creator/index.html 에 외부 스크립트·스타일 참조가 있습니다"; exit 1
