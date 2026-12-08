@@ -9,6 +9,7 @@
 | `https://hya910819.github.io/growthkorea/wagzag-booking/` | 와그자그 교동점 직원용 예약 보드 (PIN 잠금) | `work/wagzag-booking/dist/wagzag-booking.html` |
 | `https://hya910819.github.io/growthkorea/creator/` | 크리에이터스 — 크리에이터 모집 플랫폼 (1차 시연) | `work/creator-platform/dist/index.html` |
 | `https://hya910819.github.io/growthkorea/platform/` | GROSS PASS — 체험단 모집·방문·검수·성과 플랫폼 | `work/gross-pass/src/` (`build.py`) |
+| `https://hya910819.github.io/growthkorea/ops/` | 그로스코리아 OPS — 전자계약·CRM·알림톡 실무 플랫폼 | `work/growthkorea-pages/ops/` (직접 편집) |
 
 > 회사 영문 표기는 **GROWTH KOREA**입니다(`GROSS` 아님).
 
@@ -23,10 +24,12 @@ growthkorea-pages/
 ├─ wagzag-booking/index.html  와그자그 예약 보드 단일 파일 (예약 데이터는 PIN 기반 암호문)
 ├─ creator/index.html  크리에이터스 모집 플랫폼 단일 파일 (외부 요청 0건, localStorage)
 ├─ platform/           GROSS PASS 체험단 플랫폼 (index.html + assets/ 5파일 + 로고)
+├─ ops/                그로스코리아 OPS — 전자계약·CRM·알림톡 (index.html + assets 4파일)
 ├─ .nojekyll           GitHub Pages의 Jekyll 처리 생략
 ├─ sync.sh             원본 → 배포본 동기화 (커밋·푸시 없음)
 ├─ deploy.sh           sync → 커밋 → main·gh-pages 푸시 → 접속 확인
 ├─ verify_pages.py     배포본 로컬 검증 (38개 항목 — 홈 v3 · rank · 폴백)
+├─ verify_ops.py       /ops/ 로컬 검증 (86개 항목 — 계약·서명·CRM·알림톡·반응형)
 ├─ verify_live.py      라이브 URL 검증 (1440×900 · 390×844, 31개 항목)
 ├─ capture_mobile.py   모바일 섹션 캡처 · 인터랙션(드로어·모달·탭) 확인
 ├─ capture_desktop.py  데스크톱 섹션·표 레이아웃 캡처
@@ -109,3 +112,13 @@ LD_LIBRARY_PATH=/workspace/.cache/chromedeps/usr/lib/x86_64-linux-gnu python3 ve
 - 원본·검증: `work/creator-platform/` (`python3 build.py`, `verify.py` 80/80 통과)
 - 바이오링크 공유는 `.../creator/#p=<base64로 인코딩한 프로필>` 형태로 링크 자체에 프로필이 담깁니다. 암호화가 아니므로 누구나 내용을 볼 수 있고, 서버가 없어도 상대 화면에 보이지만 링크가 길고 수정 시 새로 복사해야 합니다.
 - 매니저 콘솔은 로그인 없이 열립니다. 예시 데이터만 들어 있어 위험은 없지만, 실제 접수 데이터를 연결할 때는 반드시 인증을 붙여야 합니다.
+
+## 그로스코리아 OPS (`/ops/`)
+
+- 사내 실무용 페이지입니다. **전자계약**(서식 4종·서명 링크·인쇄/PDF), **거래처·블로거 CRM**(파이프라인·상담 이력·문서함·추천), **카카오 알림톡 빌더 + 안내페이지 뷰어**가 한 화면에 있습니다.
+- 파일 구성: `ops/index.html` · `ops/assets/styles.css` · `data.js`(서식·시연 데이터) · `app.js`(로직). 빌드 없이 직접 편집합니다. 저장소 루트에 그대로 올라가므로 `sync.sh`는 건드리지 않습니다.
+- 데이터는 서버 없이 브라우저 `localStorage`(`gk.ops.v1`)에 저장됩니다. 팀원끼리 같은 데이터를 보려면 **설정 → Supabase**에 Project URL·anon key를 넣고 테이블을 만들어야 합니다(화면의 SQL 복사).
+- 서명 링크는 `?sign=<계약ID>#c=<base64>` 형태로 **계약 내용을 링크에 함께 담습니다**. 받는 사람은 로그인 없이 열어 서명할 수 있지만, 링크를 아는 사람은 내용을 볼 수 있으니 상대방에게만 보내세요. 서명 결과는 완료 화면에서 **결과 파일(JSON)** 로 내려받아 계약서 화면의 `서명 결과 파일 첨부`로 문서함에 넣습니다(첨부하면 상태가 서명완료로 바뀝니다).
+- 안내페이지는 `?doc=<문서ID>`로 열리고, 열람·클릭 횟수가 기록됩니다. 알림톡은 **API 키가 없으면 시뮬레이션 모드**로 발송 기록만 남고 실제로 전송되지 않습니다. 실제 발송에는 카카오 비즈니스 채널·발신프로필·승인된 템플릿과 중계사(솔라피·알리고) 키가 필요합니다.
+- 검증: `LD_LIBRARY_PATH=/workspace/.cache/chromedeps/usr/lib/x86_64-linux-gnu python3 verify_ops.py` → **86/86 통과** (2026-12-08, 콘솔·페이지 오류 0, 1440×900·390×844 가로 스크롤 0). 스크린샷은 `preview/ops-desktop.png` · `ops-mobile.png` · `ops-sign.png`.
+- 매장명·캠페인은 실제 관리 목록이지만 **사업자번호·연락처·금액은 시연용 예시**입니다. 실제 운영 전에 설정에서 값을 바꾸거나 JSON으로 내려받아 정리하세요.

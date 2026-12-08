@@ -82,6 +82,10 @@ done
 [ -s "$DIR/platform/index.html" ] || { echo "   ✗ 누락: platform/index.html"; exit 1; }
 [ -s "$DIR/platform/assets/data.js" ] || { echo "   ✗ 누락: platform/assets/data.js"; exit 1; }
 [ -s "$DIR/client/index.html" ] || { echo "   ✗ 누락: client/index.html"; exit 1; }
+[ -s "$DIR/ops/index.html" ] || { echo "   ✗ 누락: ops/index.html"; exit 1; }
+[ -s "$DIR/ops/assets/app.js" ] || { echo "   ✗ 누락: ops/assets/app.js"; exit 1; }
+[ -s "$DIR/jober/index.html" ] || { echo "   ✗ 누락: jober/index.html"; exit 1; }
+[ -s "$DIR/jober/app.html" ] || { echo "   ✗ 누락: jober/app.html"; exit 1; }
 [ -s "$DIR/client/assets/logo-h-black.png" ] || { echo "   ✗ 누락: client 로고"; exit 1; }
 [ -f "$DIR/platform/assets/logo/logo-h-black-sm.png" ] || { echo "   ✗ 누락: platform 로고"; exit 1; }
 if grep -qE "<script[^>]+src=|<link[^>]+rel=\"stylesheet\"" "$DIR/creator/index.html"; then

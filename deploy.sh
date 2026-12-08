@@ -56,8 +56,10 @@ for i in $(seq 1 12); do
   code_rank=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/rank/" || true)
   code_book=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/wagzag-booking/" || true)
   code_creator=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/creator/" || true)
-  echo "   시도 $i · / → HTTP $code_root · /rank/ → HTTP $code_rank · /wagzag-booking/ → HTTP $code_book · /creator/ → HTTP $code_creator"
-  [ "$code_root" = "200" ] && [ "$code_rank" = "200" ] && [ "$code_book" = "200" ] && [ "$code_creator" = "200" ] && break
+  code_ops=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/ops/" || true)
+  code_jober=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/jober/" || true)
+  echo "   시도 $i · / → HTTP $code_root · /rank/ → HTTP $code_rank · /wagzag-booking/ → HTTP $code_book · /creator/ → HTTP $code_creator · /ops/ → HTTP $code_ops · /jober/ → HTTP $code_jober"
+  [ "$code_root" = "200" ] && [ "$code_rank" = "200" ] && [ "$code_book" = "200" ] && [ "$code_creator" = "200" ] && [ "$code_ops" = "200" ] && [ "$code_jober" = "200" ] && break
 done
 gh api "/repos/${OWNER}/${REPO}/pages" --jq '{url: .html_url, status: .status, source: .source.branch}' 2>/dev/null || true
 echo "게시 주소: $SITE/  ·  $SITE/rank/  ·  $SITE/wagzag-booking/  ·  $SITE/creator/"
