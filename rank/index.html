@@ -1081,8 +1081,8 @@ body.client-mode{background:#f6f7fb}
    그로스코리아 (GROWTH KOREA) — 지점별 네이버 플레이스 순위 대시보드
    data.js : 브랜드 / 지점 / 키워드 / 실측 순위 기록
    -------------------------------------------------------------------------
-   - 2026-11-26 ~ 2026-12-11 네이버 모바일 플레이스 검색결과(광고 카드·추천 캐러셀 제외) 실측값입니다.
-     측정 방법·근거는 data/measured-2026-11-26.md ~ data/measured-2026-12-11.md 참고.
+   - 2026-11-26 ~ 2026-12-12 네이버 모바일 플레이스 검색결과(광고 카드·추천 캐러셀 제외) 실측값입니다.
+     측정 방법·근거는 data/measured-2026-11-26.md ~ data/measured-2026-12-12.md 참고.
    - 측정하지 않은 날짜는 기록을 넣지 않습니다(= 미확인).
      rank: null 은 '권외(100위 밖)'입니다.
    - 운영 시에는 이 파일 대신 JSON 가져오기로 매일 수집 데이터를 넣습니다.
@@ -1090,7 +1090,7 @@ body.client-mode{background:#f6f7fb}
 (function () {
   'use strict';
 
-  var MEASURED_AT = '2026-12-11';
+  var MEASURED_AT = '2026-12-12';
 
   /* 블로그 상위노출 탭(blog.js)에서 함께 관리하는 업체 목록 — 플레이스 순위 대상이 아닌 업체 포함.
      플레이스 지점(BRANCHES)이 없는 업체는 이 목록에만 등록된다. 2026-11-30 소담한우촌 추가. */
@@ -1146,7 +1146,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: 8, status: 'auto', at: '15:35' },
         '2026-12-09': { rank: 8, status: 'auto', at: '15:36' },
         '2026-12-10': { rank: 7, status: 'auto', at: '15:35' },
-        '2026-12-11': { rank: 6, status: 'auto', at: '15:35' }
+        '2026-12-11': { rank: 6, status: 'auto', at: '15:35' },
+        '2026-12-12': { rank: 6, status: 'auto', at: '15:35' }
       } },
     { id: 'k-hd-2', branchId: 'b-hongdae', text: '홍대 헌팅술집', target: 5, priority: 'main',
       records: {
@@ -1165,7 +1166,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: 8, status: 'auto', at: '15:36' },
         '2026-12-09': { rank: 9, status: 'auto', at: '15:36' },
         '2026-12-10': { rank: 9, status: 'auto', at: '15:35' },
-        '2026-12-11': { rank: 7, status: 'auto', at: '15:36' }
+        '2026-12-11': { rank: 7, status: 'auto', at: '15:36' },
+        '2026-12-12': { rank: 7, status: 'auto', at: '15:36' }
       } },
     { id: 'k-hd-3', branchId: 'b-hongdae', text: '홍대 술집', target: 10, priority: 'sub',
       records: {
@@ -1184,7 +1186,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: null, status: 'auto', at: '15:38' },
         '2026-12-09': { rank: null, status: 'auto', at: '15:39' },
         '2026-12-10': { rank: null, status: 'auto', at: '15:38' },
-        '2026-12-11': { rank: null, status: 'auto', at: '15:37' }
+        '2026-12-11': { rank: null, status: 'auto', at: '15:37' },
+        '2026-12-12': { rank: null, status: 'auto', at: '15:36' }
       } },
     { id: 'k-gn-1', branchId: 'b-gangnam', text: '강남 헌팅포차', target: 5, priority: 'main',
       records: {
@@ -1203,7 +1206,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: 8, status: 'auto', at: '15:35' },
         '2026-12-09': { rank: 8, status: 'auto', at: '15:36' },
         '2026-12-10': { rank: 8, status: 'auto', at: '15:35' },
-        '2026-12-11': { rank: 8, status: 'auto', at: '15:36' }
+        '2026-12-11': { rank: 8, status: 'auto', at: '15:36' },
+        '2026-12-12': { rank: 8, status: 'auto', at: '15:36' }
       } },
     { id: 'k-gn-2', branchId: 'b-gangnam', text: '강남역 술집', target: 10, priority: 'sub',
       records: {
@@ -1222,7 +1226,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: 61, status: 'auto', at: '15:36' },
         '2026-12-09': { rank: 62, status: 'auto', at: '15:38' },
         '2026-12-10': { rank: 63, status: 'auto', at: '15:37' },
-        '2026-12-11': { rank: 64, status: 'auto', at: '15:39' }
+        '2026-12-11': { rank: 64, status: 'auto', at: '15:39' },
+        '2026-12-12': { rank: 63, status: 'auto', at: '15:37' }
       } },
     { id: 'k-mr-1', branchId: 'b-moran', text: '모란 헌팅포차', target: 5, priority: 'main',
       records: {
@@ -1241,7 +1246,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: 1, status: 'auto', at: '15:35' },
         '2026-12-09': { rank: 1, status: 'auto', at: '15:36' },
         '2026-12-10': { rank: 1, status: 'auto', at: '15:35' },
-        '2026-12-11': { rank: 1, status: 'auto', at: '15:36' }
+        '2026-12-11': { rank: 1, status: 'auto', at: '15:36' },
+        '2026-12-12': { rank: 1, status: 'auto', at: '15:37' }
       } },
     { id: 'k-mr-2', branchId: 'b-moran', text: '모란역 술집', target: 10, priority: 'sub',
       records: {
@@ -1260,7 +1266,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: 40, status: 'auto', at: '15:38' },
         '2026-12-09': { rank: 39, status: 'auto', at: '15:38' },
         '2026-12-10': { rank: 36, status: 'auto', at: '15:36' },
-        '2026-12-11': { rank: 37, status: 'auto', at: '15:37' }
+        '2026-12-11': { rank: 37, status: 'auto', at: '15:37' },
+        '2026-12-12': { rank: 38, status: 'auto', at: '15:37' }
       } },
     { id: 'k-wg-1', branchId: 'b-wagzag', text: '대구 교동 술집', target: 20, priority: 'main',
       records: {
@@ -1282,7 +1289,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: 30, status: 'auto', at: '15:37' },
         '2026-12-09': { rank: 30, status: 'auto', at: '15:37' },
         '2026-12-10': { rank: 29, status: 'auto', at: '15:36' },
-        '2026-12-11': { rank: 29, status: 'auto', at: '15:36' }
+        '2026-12-11': { rank: 29, status: 'auto', at: '15:36' },
+        '2026-12-12': { rank: 29, status: 'auto', at: '15:35' }
       } },
     { id: 'k-wg-2', branchId: 'b-wagzag', text: '동성로 술집', target: 20, priority: 'sub',
       records: {
@@ -1301,7 +1309,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: null, status: 'auto', at: '15:37' },
         '2026-12-09': { rank: null, status: 'auto', at: '15:39' },
         '2026-12-10': { rank: null, status: 'auto', at: '15:39' },
-        '2026-12-11': { rank: null, status: 'auto', at: '15:38' }
+        '2026-12-11': { rank: null, status: 'auto', at: '15:38' },
+        '2026-12-12': { rank: null, status: 'auto', at: '15:38' }
       } },
     { id: 'k-nd-1', branchId: 'b-nonda-ds', text: '대구 동성로 노래방', target: 10, priority: 'main',
       records: {
@@ -1320,7 +1329,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: null, status: 'auto', at: '15:38' },
         '2026-12-09': { rank: null, status: 'auto', at: '15:40' },
         '2026-12-10': { rank: null, status: 'auto', at: '15:39' },
-        '2026-12-11': { rank: null, status: 'auto', at: '15:38' }
+        '2026-12-11': { rank: null, status: 'auto', at: '15:38' },
+        '2026-12-12': { rank: null, status: 'auto', at: '15:38' }
       } },
     { id: 'k-nd-2', branchId: 'b-nonda-sm', text: '부산 서면 노래방', target: 10, priority: 'sub',
       records: {
@@ -1339,7 +1349,8 @@ body.client-mode{background:#f6f7fb}
         '2026-12-08': { rank: null, status: 'auto', at: '15:39' },
         '2026-12-09': { rank: null, status: 'auto', at: '15:40' },
         '2026-12-10': { rank: null, status: 'auto', at: '15:40' },
-        '2026-12-11': { rank: null, status: 'auto', at: '15:39' }
+        '2026-12-11': { rank: null, status: 'auto', at: '15:39' },
+        '2026-12-12': { rank: null, status: 'auto', at: '15:38' }
       } }
   ];
 
