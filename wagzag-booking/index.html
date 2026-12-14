@@ -21,14 +21,15 @@
   --green:#0b9b6b; --green-bg:#e8f8f1; --green-line:#c7ecdd;
   --red:#d93a3a; --red-bg:#fdeeee; --red-line:#f6d3d3;
   --amber:#9a5d00; --amber-bg:#fff4e0; --amber-line:#f4e0b6;
-  --violet:#6a4dff; --violet-bg:#f1ecff;
+  /* 체험단 포인트 — 연두(라임) 계열 (2026-12-14 요청: 보라 → 연두) */
+  --lime:#65a30d; --lime-strong:#4d7c0f; --lime-bright:#a3e635; --lime-ink:#1f2e06;
+  --lime-050:#f7fee7; --lime-100:#ecfccb; --lime-200:#d9f99d; --lime-line:#d5e8ac;
   --shadow-xs:0 1px 2px rgba(14,21,38,.05);
   --shadow-sm:0 2px 6px rgba(14,21,38,.05),0 1px 2px rgba(14,21,38,.04);
   --shadow-md:0 18px 40px -24px rgba(21,34,74,.34),0 4px 12px -8px rgba(21,34,74,.10);
   --shadow-lg:0 44px 90px -34px rgba(16,26,58,.42),0 14px 28px -18px rgba(16,26,58,.2);
   --r-xl:22px; --r-lg:18px; --r-md:14px; --r-sm:10px;
   --topbar-h:60px;
-  --violet-line:#ded6ff;
   --shell:1080px;          /* 상단바·본문·연동배지가 함께 쓰는 최대 폭 (넓은 PC 에서 미디어쿼리로 확장) */
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR","Helvetica Neue",Arial,sans-serif;
 }
@@ -200,20 +201,22 @@ input,select,textarea{font:inherit;color:inherit}
 .cal-badge{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:13px;padding:0 4px;
   border-radius:999px;background:var(--primary);color:#fff;font-size:8px;font-weight:800;line-height:1;
   font-variant-numeric:tabular-nums;white-space:nowrap}
-.cal-badge.ex{background:var(--violet)}
+.cal-badge.ex{background:var(--lime-bright);color:var(--lime-ink)}
 .cal-party{font-size:8px;font-weight:700;color:var(--muted-2);line-height:1.1;white-space:nowrap;margin-top:1px}
-/* 체험단이 있는 날 — 보라 테두리 + '체험 n' 칩 */
-.cal-cell.has-ex{border-color:#e2dbff;background:linear-gradient(180deg,#fbf8ff,#fff)}
-.cal-cell.has-ex.today{background:linear-gradient(180deg,#f6f2ff,#f2f6ff)}
-.cal-cell.has-ex.sel{background:linear-gradient(150deg,#4b3bff,#7a4dff);border-color:#6a4dff}
+/* 체험단이 있는 날 — 연두 테두리 + '체험 n' 칩 */
+.cal-cell.has-ex{border-color:var(--lime-line);background:linear-gradient(180deg,var(--lime-050),#fff)}
+.cal-cell.has-ex.today{background:linear-gradient(180deg,#f0fbdb,#eff5ff)}
+/* 선택된 날은 파란 채움을 유지하고 연두 테두리로 '체험단 있는 날'을 함께 보여 줍니다 */
+.cal-cell.has-ex.sel{background:linear-gradient(150deg,#2f4bff,#5b48ff);border-color:var(--lime-strong);
+  box-shadow:0 0 0 2px rgba(132,204,22,.42),0 10px 20px -12px rgba(47,75,255,.95)}
 .cal-ex{display:inline-flex;align-items:center;justify-content:center;height:12px;padding:0 3px;margin-top:1px;
-  border-radius:999px;background:var(--violet);color:#fff;font-size:7.5px;font-weight:800;line-height:1;
+  border-radius:999px;background:var(--lime-bright);color:var(--lime-ink);font-size:7.5px;font-weight:800;line-height:1;
   white-space:nowrap;font-variant-numeric:tabular-nums}
 .cal-cell.sel .cal-ex{background:rgba(255,255,255,.28)}
 .cal-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;font-size:10px;color:var(--muted-2);margin-top:11px;
   padding-top:10px;border-top:1px dashed var(--line)}
 .cal-legend .lg-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:0 0 auto}
-.cal-legend .lg-dot.ex{background:var(--violet)}
+.cal-legend .lg-dot.ex{background:var(--lime)}
 .cal-legend .lg-sep{color:#cdd3e2;font-weight:800}
 
 /* =============================== 목록 ================================== */
@@ -237,7 +240,8 @@ input,select,textarea{font:inherit;color:inherit}
   background:#eef1f8;color:#4a5670;font-size:9px;font-weight:800;font-style:normal;font-variant-numeric:tabular-nums}
 .pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .pill.on .pill-n{background:rgba(255,255,255,.24);color:#fff}
-.pill.exp.on{background:var(--violet);border-color:var(--violet)}
+.pill.exp.on{background:var(--lime-bright);border-color:#8fd21c;color:var(--lime-ink)}
+.pill.exp.on .pill-n{background:rgba(31,46,6,.16);color:var(--lime-ink)}
 .filter-note{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--muted-2);white-space:nowrap}
 
 /* =============================== 카드 ================================== */
@@ -271,12 +275,16 @@ input,select,textarea{font:inherit;color:inherit}
   box-shadow:0 3px 8px -5px rgba(180,120,0,.5)}
 .group-tag{font-size:9.5px;font-weight:800;color:#8a5400;background:#fff8ea;border:1px solid #f3e0b8;
   padding:2px 6px;border-radius:5px;letter-spacing:.02em}
-/* 체험단 예약 — 카드 보라 포인트 + '체험단' 배지 */
-.card.is-exp{background:linear-gradient(180deg,#fbf9ff,#fff 46%);border-color:var(--violet-line)}
-.card.is-exp:hover{border-color:#c9bbff}
+/* 체험단 예약 — 카드 연두 포인트 + '체험단' 배지 (일반 예약 파란색과 구분) */
+.card.is-exp{background:linear-gradient(180deg,var(--lime-050),#fff 46%);border-color:var(--lime-line)}
+.card.is-exp:hover{border-color:#bfdd8a}
+.card.is-exp::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,var(--lime-bright),var(--lime))}
+.card.is-exp.canceled::before{opacity:.35}
 .type-tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:6px;
-  background:var(--violet);color:#fff;font-size:10px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
-.type-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:#fff;opacity:.92}
+  background:var(--lime-bright);background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));
+  color:var(--lime-ink);font-size:10px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
+.type-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--lime-ink);opacity:.55}
 
 .contact{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .phone{font-size:13.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -350,7 +358,9 @@ input,select,textarea{font:inherit;color:inherit}
 .seg-btn svg{width:14px;height:14px}
 .seg-btn:hover{color:var(--ink)}
 .seg-btn.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
-.seg-btn[data-type="체험단"].on{background:var(--violet);color:#fff;box-shadow:0 8px 16px -12px rgba(106,77,255,.9)}
+.seg-btn[data-type="체험단"].on{background:var(--lime-bright);
+  background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));color:var(--lime-ink);
+  box-shadow:0 8px 16px -12px rgba(101,163,13,.9)}
 
 /* 시간 입력 도우미 — '19' → 오후 7시 실시간 변환 */
 .time-assist{margin:-3px 0 11px}
