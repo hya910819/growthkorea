@@ -614,7 +614,7 @@ input,select,textarea{font:inherit;color:inherit}
     <section class="hero">
       <div class="hero-copy">
         <span class="eyebrow"><span class="dot"></span>교동점 예약 현황</span>
-        <h1>오늘 예약 <em id="hero-today-count">0</em>건 · 이번 주 <em id="hero-week-count">0</em>건</h1>
+        <h1>오늘 예약 <em id="hero-today-count">0</em>팀 · 이번 주 <em id="hero-week-count">0</em>팀</h1>
         <p id="hero-date">2026년 11월 27일 금요일</p>
       </div>
       <button type="button" class="btn primary hero-add" id="btn-add">
@@ -626,17 +626,17 @@ input,select,textarea{font:inherit;color:inherit}
     <section class="kpi-row" aria-label="예약 요약">
       <div class="kpi">
         <span class="kpi-label">총 예약</span>
-        <b class="kpi-value"><span id="kpi-total">0</span><i>건</i></b>
-        <span class="kpi-sub" id="kpi-total-sub">취소·노쇼 0건 제외</span>
+        <b class="kpi-value"><span id="kpi-total">0</span><i>팀</i></b>
+        <span class="kpi-sub" id="kpi-total-sub">취소·노쇼 0팀 제외</span>
       </div>
       <div class="kpi">
         <span class="kpi-label">총 인원</span>
         <b class="kpi-value"><span id="kpi-people">0</span><i>명</i></b>
-        <span class="kpi-sub" id="kpi-people-sub">건당 평균 0명</span>
+        <span class="kpi-sub" id="kpi-people-sub">팀당 평균 0명</span>
       </div>
       <div class="kpi kpi-accent">
         <span class="kpi-label">다가오는 단체</span>
-        <b class="kpi-value"><span id="kpi-group">0</span><i>건</i></b>
+        <b class="kpi-value"><span id="kpi-group">0</span><i>팀</i></b>
         <span class="kpi-sub" id="kpi-group-sub">8명 이상</span>
       </div>
     </section>
@@ -691,7 +691,7 @@ input,select,textarea{font:inherit;color:inherit}
       <section class="panel list-panel" aria-label="예약 목록">
         <div class="list-head">
           <h2 id="list-title">다가오는 전체 예약</h2>
-          <span class="list-count" id="list-count">0건</span>
+          <span class="list-count" id="list-count">0팀</span>
         </div>
         <div class="list-filter" id="type-filter" role="group" aria-label="예약 구분 필터">
           <button type="button" class="pill on" data-type="all" aria-pressed="true">전체 <i class="pill-n">0</i></button>
@@ -828,7 +828,7 @@ input,select,textarea{font:inherit;color:inherit}
           백업 파일 가져오기
         </label>
         <input type="file" id="file-import" accept="application/json,.json" hidden>
-        <p class="data-foot" id="data-foot">저장된 예약 0건 · 마지막 저장 –</p>
+        <p class="data-foot" id="data-foot">저장된 예약 0팀 · 마지막 저장 –</p>
       </div>
       <div class="sheet-foot">
         <span class="spacer"></span>
@@ -1220,14 +1220,14 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     $('#kpi-total-sub').textContent = '일반 ' + (valid.length - expN) + ' · 체험단 ' + expN;
     var note = $('#dead-note');
     if (note) {
-      note.textContent = dead ? '취소·노쇼 ' + dead + '건 제외' : '';
+      note.textContent = dead ? '취소·노쇼 ' + dead + '팀 제외' : '';
       note.hidden = !dead;
     }
     var people = valid.reduce(function (s, i) { return s + num(i.party); }, 0);
     $('#kpi-people').textContent = people;
     $('#kpi-people-sub').textContent = valid.length
-      ? '건당 평균 ' + (Math.round((people / valid.length) * 10) / 10) + '명'
-      : '건당 평균 0명';
+      ? '팀당 평균 ' + (Math.round((people / valid.length) * 10) / 10) + '명'
+      : '팀당 평균 0명';
     var groups = valid.filter(function (i) { return i.date >= t && num(i.party) >= GROUP_MIN; }).sort(byDateAsc);
     $('#kpi-group').textContent = groups.length;
     $('#kpi-group-sub').textContent = groups.length
@@ -1286,11 +1286,11 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       if (cn && cn.ex) cls.push('has-ex');
       var exOnly = !!(cn && cn.ex && cn.ex === cn.n);
       return '<button type="button" class="' + cls.join(' ') + '" data-date="' + c.date + '"' +
-        ' aria-label="' + c.date + (cn ? ' 예약 ' + cn.n + '건' + (cn.ex ? ' · 체험단 ' + cn.ex + '건' : '') + ' · ' + cn.p + '명' : '') + '"' +
-        ' title="' + c.date + (cn ? ' · ' + cn.n + '건 · ' + cn.p + '명' + (cn.ex ? ' · 체험단 ' + cn.ex + '건' : '') : '') + '"' +
+        ' aria-label="' + c.date + (cn ? ' 예약 ' + cn.n + '팀' + (cn.ex ? ' · 체험단 ' + cn.ex + '팀' : '') + ' · ' + cn.p + '명' : '') + '"' +
+        ' title="' + c.date + (cn ? ' · ' + cn.n + '팀 · ' + cn.p + '명' + (cn.ex ? ' · 체험단 ' + cn.ex + '팀' : '') : '') + '"' +
         (c.date === state.selectedDate ? ' aria-pressed="true"' : '') + '>' +
         '<span class="cal-day">' + parseYmd(c.date).getDate() + '</span>' +
-        (cn ? '<span class="cal-badge' + (exOnly ? ' ex' : '') + '">' + cn.n + '건</span>' +
+        (cn ? '<span class="cal-badge' + (exOnly ? ' ex' : '') + '">' + cn.n + '팀</span>' +
           (cn.ex
             ? '<span class="cal-ex">체험' + cn.ex + '</span>'
             : '<span class="cal-party">' + cn.p + '명</span>') : '') +
@@ -1351,7 +1351,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
   function renderList() {
     var items = visibleItems();
     $('#list').innerHTML = items.length ? items.map(cardHTML).join('') : emptyHTML();
-    $('#list-count').textContent = items.length + '건';
+    $('#list-count').textContent = items.length + '팀';
     var title = state.selectedDate ? mdWd(state.selectedDate) + ' 예약' : TAB_LABEL[state.tab];
     if (state.tab === 'week' && !state.selectedDate) {
       var w = weekRange();
@@ -1363,7 +1363,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     if (state.selectedDate) $('#date-chip-text').textContent = mdWd(state.selectedDate);
   }
 
-  /** 목록 위 구분 필터 — 지금 보고 있는 범위(탭·선택한 날짜)의 일반/체험단 건수 */
+  /** 목록 위 구분 필터 — 지금 보고 있는 범위(탭·선택한 날짜)의 일반/체험단 팀수 */
   function renderTypeFilter() {
     var pool = (state.selectedDate
       ? state.items.filter(function (i) { return i.date === state.selectedDate; })
@@ -1398,7 +1398,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     var tail = SYNC.mode === 'sync'
       ? '구글 시트 연동 중 · ' + (SYNC.lastAt ? '마지막 동기화 ' + agoText(SYNC.lastAt) : '아직 동기화 전')
       : '이 기기에만 저장 · 마지막 저장 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-    el.textContent = '저장된 예약 ' + state.items.length + '건 · ' + tail;
+    el.textContent = '저장된 예약 ' + state.items.length + '팀 · ' + tail;
   }
 
   /* --------------------------- 시트 연동 --------------------------- */
@@ -1993,12 +1993,12 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
         return;
       }
       var extra = SYNC.mode === 'sync' ? '\n시트 연동 중이라 다음 동기화 때 시트 내용으로 바뀝니다.' : '';
-      if (!window.confirm('백업 파일의 예약 ' + items.length + '건으로 현재 목록을 교체합니다.\n계속할까요?' + extra)) return;
+      if (!window.confirm('백업 파일의 예약 ' + items.length + '팀으로 현재 목록을 교체합니다.\n계속할까요?' + extra)) return;
       state.items = items.map(normalize).sort(byDateAsc);
       save();
       renderAll();
       closeModal('data-modal');
-      toast(items.length + '건을 가져왔습니다.');
+      toast(items.length + '팀을 가져왔습니다.');
     };
     reader.readAsText(file, 'utf-8');
   }
@@ -2093,7 +2093,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       PROBE.pin = pin;
       PROBE.transport = r.transport;
       res.className = 'sync-test ok';
-      res.textContent = '연결 성공 · 시트 "' + (r.data.sheet || '예약내역') + '" 예약 ' + (r.data.count || 0) + '건을 읽었습니다.'
+      res.textContent = '연결 성공 · 시트 "' + (r.data.sheet || '예약내역') + '" 예약 ' + (r.data.count || 0) + '팀을 읽었습니다.'
         + (r.transport === 'jsonp' ? ' (우회 연결 방식)' : '') + ' 이제 [저장]을 눌러 주세요.';
     }).catch(function (err) {
       res.className = 'sync-test ng';
