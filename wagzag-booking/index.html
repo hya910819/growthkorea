@@ -210,15 +210,18 @@ input,select,textarea{font:inherit;color:inherit}
 .cal-today{height:23px;padding:0 8px;border-radius:7px;background:var(--primary-050);color:var(--primary-700);
   font-size:10.5px;font-weight:800;border:1px solid var(--primary-100)}
 .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:5px}
-.cal-week span{text-align:center;font-size:10px;font-weight:800;color:var(--muted-2);padding:2px 0}
+.cal-week span{text-align:left;font-size:10px;font-weight:800;color:var(--muted-2);padding:2px 0 2px 4px}
 .cal-week .sun{color:#d05252}
 .cal-week .sat{color:#3f6fd8}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;grid-auto-rows:58px}
+/* 날짜 칸 — 날짜 숫자는 좌측 상단에 작게, 그 아래 남는 공간에 예약 팀·인원 배지
+   (2026-12-14 요청: "날짜를 좌측상단에 조금 배치, 예약팀·인원수가 좀더 잘보이게") */
 .cal-cell{position:relative;height:100%;overflow:hidden;border-radius:9px;background:#fafbfe;border:1px solid transparent;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 1px;transition:.13s;color:var(--ink);
-  container-type:inline-size}
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:3px 0 3px;transition:.13s;
+  color:var(--ink);container-type:inline-size}
 .cal-cell:hover{background:#f2f5ff;border-color:#dde3f7}
-.cal-cell .cal-day{font-size:11.5px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.cal-cell .cal-day{font-size:11px;font-weight:800;line-height:1;align-self:flex-start;padding:0 0 0 4px;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cal-cell.out{opacity:.32}
 .cal-cell.sun .cal-day{color:#d05252}
 .cal-cell.sat .cal-day{color:#3f6fd8}
@@ -232,17 +235,22 @@ input,select,textarea{font:inherit;color:inherit}
    일반 예약 = 파란 줄 '2팀 16명' · 체험단 = 연두 줄 '1팀 2명'.
    두 줄이 함께 있어도 칸(58~68px) 안에 들어가도록 줄 높이 12px·간격 1px.
    글자 크기는 칸 폭에 맞춰 줄어듭니다(container query) — 320px 폰에서도 잘리지 않음. */
-.cal-lines{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0}
-.cal-line{display:inline-flex;align-items:center;justify-content:center;max-width:100%;height:12px;padding:0 3px;
-  border-radius:999px;font-size:min(9px, 19cqw);font-weight:800;line-height:1;letter-spacing:-.02em;
-  font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box}
-.cal-line.gen{background:var(--primary);color:#fff}
-.cal-line.exp{background:var(--lime-bright);color:var(--lime-ink)}
-/* 숫자가 긴 날('10팀 120명')은 한 단계 더 줄여 한 줄 안에 담습니다 */
-.cal-line.tight{font-size:min(7.4px, 14.5cqw);padding:0 2px;letter-spacing:-.04em}
+.cal-lines{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;
+  width:100%;min-width:0;flex:1;padding:0 1px;margin-top:1px}
+/* 파란(일반)·연두(체험단) 배지 — 글자 수와 무관하게 폭·높이·둥글기·테두리를 똑같이 맞춥니다.
+   모양은 카드의 '체험단' 배지(--lime-bright + 둥근 사각)와 같은 결로 통일. */
+.cal-line{display:flex;align-items:center;justify-content:center;width:100%;height:17px;padding:0;
+  border:1px solid transparent;border-radius:7px;font-size:min(11px, 26cqw);font-weight:800;line-height:1;letter-spacing:-.05em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box;overflow:hidden}
+.cal-line.gen{background:var(--primary);background-image:linear-gradient(140deg,#5969ff,var(--primary));
+  border-color:rgba(31,55,214,.34);color:#fff;box-shadow:0 2px 5px -4px rgba(47,75,255,.9)}
+.cal-line.exp{background:var(--lime-bright);background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));
+  border-color:#8fd21c;color:var(--lime-ink);box-shadow:0 2px 5px -4px rgba(101,163,13,.9)}
+/* 숫자가 긴 날('10팀 120명')은 글자만 한 단계 줄여 한 줄 안에 담습니다(배지 상자 크기는 동일) */
+.cal-line.tight{font-size:min(8.6px, 20cqw);padding:0;letter-spacing:-.05em}
 /* 선택된 날(파란 채움)에서는 파란 줄을 흰 바탕으로 뒤집어 읽히게 합니다 */
-.cal-cell.sel .cal-line.gen{background:#fff;color:var(--primary-700)}
-.cal-cell.sel .cal-line.exp{background:var(--lime-bright);color:var(--lime-ink)}
+.cal-cell.sel .cal-line.gen{background:#fff;background-image:none;border-color:rgba(255,255,255,.75);color:var(--primary-700);box-shadow:none}
+.cal-cell.sel .cal-line.exp{background:var(--lime-bright);background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));color:var(--lime-ink)}
 /* 체험단이 있는 날 — 연두 테두리로 한 번 더 구분 */
 .cal-cell.has-ex{border-color:var(--lime-line);background:linear-gradient(180deg,var(--lime-050),#fff)}
 .cal-cell.has-ex.today{background:linear-gradient(180deg,#f0fbdb,#eff5ff)}
@@ -322,10 +330,11 @@ input,select,textarea{font:inherit;color:inherit}
   color:var(--lime-ink);font-size:10px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
 .type-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--lime-ink);opacity:.55}
 /* 제공내역 배지 — 체험단 카드에 어떤 이용권을 제공했는지 (2026-12-14 요청) */
-.benefit-line{margin:7px 0 0;display:flex;flex-wrap:wrap;gap:5px}
-.benefit-tag{display:inline-flex;align-items:center;gap:4px;height:22px;max-width:100%;padding:0 9px;
-  border-radius:999px;background:var(--lime-050);border:1px solid var(--lime-line);color:var(--lime-strong);
-  font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 제공내역(이용권 금액) — 전화번호 아래 비고 영역 안에서 금액을 앞에 강조 (2026-12-14 요청) */
+.benefit-tag{display:inline-flex;align-items:center;gap:4px;height:21px;max-width:100%;padding:0 9px 0 8px;
+  border-radius:7px;background:var(--lime-bright);background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));
+  border:1px solid #8fd21c;color:var(--lime-ink);
+  font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .benefit-tag svg{width:12px;height:12px;flex:0 0 auto}
 
 .contact{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -338,6 +347,10 @@ input,select,textarea{font:inherit;color:inherit}
 
 .memo{margin-top:8px;font-size:11.5px;color:var(--muted);background:#fafbfe;border:1px dashed var(--line);
   border-radius:9px;padding:6px 9px;line-height:1.5}
+.memo.has-benefit{background:linear-gradient(120deg,var(--lime-050),#fff 72%);border-style:solid;border-color:var(--lime-line)}
+.memo .benefit-tag{vertical-align:middle;margin:0 5px 1px 0}
+.memo .memo-text{overflow-wrap:anywhere}
+.memo .memo-text:only-child{display:inline}
 .card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;
   padding-top:9px;border-top:1px solid var(--line-2)}
 .status-pick{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--muted-2)}
@@ -468,8 +481,7 @@ input,select,textarea{font:inherit;color:inherit}
   .period-value i{font-size:11px}
   .cal-grid{grid-auto-rows:58px}
   .cal-cell{min-height:0}
-  .cal-cell .cal-day{font-size:12.5px}
-  .cal-line{height:13px}
+  .cal-cell .cal-day{font-size:12px}
   .modal{align-items:center}
   .sheet{border-radius:22px;animation:pop .2s ease}
   @keyframes pop{from{transform:scale(.97);opacity:.5}to{transform:none;opacity:1}}
@@ -482,8 +494,11 @@ input,select,textarea{font:inherit;color:inherit}
   .cal{grid-area:cal;order:0}
   .list-panel{grid-area:list;order:0}
   .cal-grid{grid-auto-rows:60px}
-  .cal-line{height:13px}
   .foot-note{text-align:left}
+}
+/* 760~899px 2단에서는 달력 칸이 폰보다 좁아(약 32px) 배지 글자를 살짝 줄여 넘침을 막습니다 */
+@media (min-width:760px) and (max-width:899px){
+  .cal-line{font-size:min(10px, 24cqw)}
 }
 @media (min-width:900px){
   .hero{padding:26px 2px 18px;align-items:flex-end}
@@ -507,7 +522,7 @@ input,select,textarea{font:inherit;color:inherit}
   .card{padding:14px 15px 12px}
   .when .date,.when .time{font-size:16px}
   .who .name{font-size:16px}
-  .cal-grid{grid-auto-rows:56px}
+  .cal-grid{grid-auto-rows:58px}
   .foot-note{text-align:left;margin-top:16px}
 }
 @media (min-width:1024px){
@@ -1470,12 +1485,6 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       '<span class="party' + (group ? ' group' : '') + '">' + num(it.party) + '명</span>' +
       (group ? '<span class="group-tag">단체</span>' : '') + '</div>';
 
-    if (isExp && it.benefit) {
-      html += '<p class="benefit-line"><span class="benefit-tag" title="제공내역">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7c-1.5 0-4-1-4-3a2 2 0 0 1 4 0c0 2-2.5 3-4 3Zm0 0c1.5 0 4-1 4-3a2 2 0 0 0-4 0c0 2 2.5 3 4 3Z"/></svg>' +
-        esc(it.benefit) + '</span></p>';
-    }
-
     html += '<div class="contact">' +
       (phone
         ? '<span class="phone">' + esc(it.phone) + '</span>' +
@@ -1484,7 +1493,22 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
         : '<span class="phone" style="color:var(--muted-2);font-weight:600">연락처 없음</span>') +
       '</div>';
 
-    if (it.memo) html += '<p class="memo">' + esc(it.memo) + '</p>';
+    /* 비고 영역(전화번호 바로 아래) — 체험단이면 제공내역(이용권 금액)을 앞에 강조해 함께 보여 줍니다.
+       2026-12-14 요청: "금액이용권 카테고리 체크하면 전화번호 밑에 블로그 체험단 떠있는곳에
+       이용권금액도 뜨도록해줘". it.memo 데이터는 건드리지 않고 그릴 때만 합치므로,
+       수정 모달의 비고 칸에는 원래 비고만 들어갑니다(중복 오염 없음). */
+    var memoRow = '';
+    if (isExp && it.benefit) {
+      memoRow += '<span class="benefit-tag" title="제공내역 · ' + esc(it.benefit) + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7c-1.5 0-4-1-4-3a2 2 0 0 1 4 0c0 2-2.5 3-4 3Zm0 0c1.5 0 4-1 4-3a2 2 0 0 0-4 0c0 2 2.5 3 4 3Z"/></svg>' +
+        esc(it.benefit) + '</span>';
+    }
+    if (it.memo) {
+      memoRow += '<span class="memo-text">' + esc(it.memo) + '</span>';
+    }
+    if (memoRow) {
+      html += '<p class="memo' + (isExp && it.benefit ? ' has-benefit' : '') + '">' + memoRow + '</p>';
+    }
 
     html += '<div class="card-foot"><label class="status-pick">상태 <select data-act="status" aria-label="' + esc(it.name) + ' 예약 상태">' +
       STATUSES.map(function (s) { return '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
