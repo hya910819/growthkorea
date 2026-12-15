@@ -2860,7 +2860,6 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       if (legacyCache) archiveLegacyStore(stored);
       save(true);
     }
-    migrateSyncPin(pin);
     showApp();
     return true;
   }
@@ -2868,18 +2867,6 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   function archiveLegacyStore(raw) {
     if (!raw) return;
     try { localStorage.setItem(STORE_KEY + '.legacy', raw); } catch (e) { /* 보관 실패는 무시 */ }
-  }
-  /** 기기에 남은 예전 4자리 연동 PIN(wz.booking.sync)을 지금 보드 PIN 으로 맞춥니다. */
-  function migrateSyncPin(pin) {
-    if (!SYNC.pin || PIN_RE.test(SYNC.pin)) return;   // 저장된 연동 PIN 이 없거나 이미 6자리면 그대로
-    SYNC.pin = pin;
-    try {
-      var conf = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
-      if (conf && conf.saved === true) {
-        conf.pin = pin;
-        localStorage.setItem(SYNC_KEY, JSON.stringify(conf));
-      }
-    } catch (e) { /* 저장 실패는 무시 — 메모리의 연동 PIN 은 이미 새 PIN */ }
   }
   function showApp() {
     /* PIN 인증 = 직원(관리자) 모드 — 보기 전용 화면 요소를 모두 되돌립니다. */
