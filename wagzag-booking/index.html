@@ -1208,7 +1208,7 @@ input,select,textarea{font:inherit;color:inherit}
     </div>
     <div class="sheet-body">
       <p class="data-note" id="sync-help">
-        구글 시트 예약 대장과 이 보드를 연결하면 <b>직원 폰·시트가 30초마다 같은 내용</b>으로 맞춰집니다.<br>
+        구글 시트 예약 대장과 이 보드를 연결하면 <b>직원 폰·시트가 4초마다 같은 내용</b>으로 맞춰집니다(화면을 보는 동안만).<br>
         <b>①</b> 시트 → 확장 프로그램 → Apps Script → 아래 <b>코드 복사</b>를 붙여넣고 저장<br>
         <b>②</b> 배포 → 새 배포 → 웹 앱 (실행: 나 · 액세스: 모든 사용자) → URL 복사<br>
         <b>③</b> 아래에 URL 붙여넣기 → 연결 테스트 → 저장
@@ -1296,7 +1296,12 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var TAB_LABEL = { today: '오늘 예약', week: '이번 주 예약', upcoming: '다가오는 전체 예약', past: '지난 예약' };
   var DAY = 86400000;
-  var SYNC_MS = 30000;
+  /* 자동 동기화 주기 (2026-12-15 요청: "실시간 연동 30초 말고 5초 이내") — 4초.
+     화면이 보이고(visibilityState==='visible') PIN 인증이 끝난 상태에서만 돕니다. */
+  var SYNC_MS = 4000;
+  var SYNC_SEC = Math.round(SYNC_MS / 1000);
+  /* 화면이 다시 보일 때 바로 한 번 맞추되, 이 시간 안에 이미 맞췄으면 건너뜁니다. */
+  var SYNC_RETURN_MS = 1000;
   var PIN_PLACEHOLDER = "var DEFAULT_PIN = '';";
 
   /* ----------------------------- 유틸 ----------------------------- */
@@ -1526,7 +1531,8 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     lastAt: null,
     error: '',
     timer: null,
-    busy: false
+    busy: false,
+    queued: false       // 요청 중에 들어온 강제 갱신을 끝난 뒤 1회만 다시 돌리기 위한 표시
   };
 
   /* ----------------------------- 저장 ----------------------------- */
@@ -2257,7 +2263,11 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
   function refreshSync(opt) {
     opt = opt || {};
     if (SYNC.mode !== 'sync' || !state.pin) return Promise.resolve(false);
-    if (SYNC.busy && !opt.force) return Promise.resolve(false);
+    /* 이미 요청이 진행 중이면 중복 요청하지 않습니다. 강제 갱신은 끝난 뒤 1회만 예약합니다. */
+    if (SYNC.busy) {
+      if (opt.force) SYNC.queued = true;
+      return Promise.resolve(false);
+    }
     SYNC.busy = true;
     SYNC.status = 'syncing';
     renderSyncBar();
@@ -2273,14 +2283,24 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       SYNC.lastAt = Date.now();
       renderSyncBar();
       updateDataFoot();
+      runQueuedSync();
       return true;
     }).catch(function (err) {
       SYNC.busy = false;
       setSyncError(err);
       updateDataFoot();
+      runQueuedSync();
       if (opt.notify) toast(err.message);
       return false;
     });
+  }
+
+  /** 요청 중에 밀려 둔 강제 갱신이 있으면 한 번만 다시 돌립니다(중복 요청 금지). */
+  function runQueuedSync() {
+    if (!SYNC.queued) return;
+    SYNC.queued = false;
+    if (SYNC.mode !== 'sync' || !state.pin) return;
+    refreshSync({ force: true });
   }
 
   /** 체험단 구분·제공내역·대관을 시트에 남길 수 없는 웹앱(구버전)이면 한 번 알려 줍니다. */
@@ -2312,21 +2332,28 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     });
   }
 
+  /** 화면이 보이고 인증이 끝난 동안만 주기적으로 맞춥니다(배경 탭·잠금 화면에서는 쉼). */
+  function autoSyncTick() {
+    if (SYNC.mode !== 'sync' || !state.pin) return;
+    if (document.visibilityState !== 'visible') return;
+    refreshSync();
+  }
+
   function startAutoSync() {
     stopAutoSync();
-    if (SYNC.mode !== 'sync') return;
-    SYNC.timer = setInterval(function () {
-      if (document.visibilityState === 'visible') refreshSync();
-    }, SYNC_MS);
+    if (SYNC.mode !== 'sync' || !state.pin) return;
+    SYNC.timer = setInterval(autoSyncTick, SYNC_MS);
   }
 
   function stopAutoSync() {
     if (SYNC.timer) { clearInterval(SYNC.timer); SYNC.timer = null; }
+    SYNC.queued = false;
   }
 
   function syncOnReturn() {
     if (SYNC.mode !== 'sync' || !state.pin) return;
-    if (Date.now() - (SYNC.lastAt || 0) < 3000) return;
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - (SYNC.lastAt || 0) < SYNC_RETURN_MS) return;
     refreshSync({ force: true });
   }
 
@@ -2342,11 +2369,17 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       label.textContent = '연동 대기 · 로컬 모드';
       meta.textContent = '이 기기에만 저장 · 연동 설정에서 시트 연결';
     } else if (st === 'syncing') {
-      label.textContent = '동기화 중…';
-      meta.textContent = SYNC.lastAt ? '마지막 동기화 ' + agoText(SYNC.lastAt) : '구글 시트에서 불러오는 중';
+      if (SYNC.lastAt) {
+        /* 4초 주기 폴링 중에는 배지가 '동기화 중'으로 깜박이지 않게 그대로 '실시간 연동됨'을 유지합니다. */
+        label.textContent = '실시간 연동됨';
+        meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC + '초';
+      } else {
+        label.textContent = '동기화 중…';
+        meta.textContent = '구글 시트에서 불러오는 중';
+      }
     } else if (st === 'online') {
       label.textContent = '실시간 연동됨';
-      meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 30초';
+      meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC + '초';
     } else {
       label.textContent = '연동 오류 · 로컬 저장';
       meta.textContent = SYNC.error || '시트에 연결하지 못했습니다';
@@ -2363,7 +2396,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     var el = $('#foot-note');
     if (!el) return;
     el.innerHTML = SYNC.mode === 'sync'
-      ? '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 예약은 <b>구글 시트 예약 대장</b>에 저장되고, 직원 폰 모두에 <b>30초 안에</b> 반영됩니다.'
+      ? '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 예약은 <b>구글 시트 예약 대장</b>에 저장되고, 직원 폰 모두에 <b>' + SYNC_SEC + '초 안에</b> 반영됩니다.'
       : '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 입력한 예약은 <b>이 기기 브라우저에만</b> 저장됩니다. 여러 직원이 같은 내용을 보려면 <b>시트 연동</b>을 켜거나 <b>백업</b> 파일을 주고받으세요.';
   }
 
@@ -2818,7 +2851,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       renderAll();
       startAutoSync();
       refreshSync({ force: true, notify: true }).then(function (ok) {
-        if (ok) toast('구글 시트와 연동했습니다 · 직원 폰과 시트가 30초마다 함께 맞춰집니다.');
+        if (ok) toast('구글 시트와 연동했습니다 · 직원 폰과 시트가 ' + SYNC_SEC + '초마다 함께 맞춰집니다.');
       });
     };
 
@@ -2927,11 +2960,12 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       if (ev.key === 'Enter') { ev.preventDefault(); testSyncConn(); }
     });
     document.addEventListener('visibilitychange', function () {
+      /* 화면이 보이면 즉시 1회, 가려지면 주기 요청을 세웁니다(배경 탭에서 호출 낭비 방지). */
       if (document.visibilityState === 'visible') syncOnReturn();
     });
     window.addEventListener('focus', syncOnReturn);
     window.addEventListener('online', function () {
-      if (SYNC.mode === 'sync') refreshSync({ force: true });
+      if (SYNC.mode === 'sync' && state.pin) refreshSync({ force: true });
     });
 
     /* 탭 */
