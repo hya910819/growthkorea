@@ -2640,5 +2640,19 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
 })();
 
 </script>
+
+<script>
+/* 서비스 워커 등록 (2026-12-15) — 안드로이드 크롬이 이 보드를 '앱'으로 설치하고
+   주소창 없이(standalone) 열기 위한 조건입니다. 아이폰·PC 바로가기와는 상관없습니다.
+   sw.js 는 캐시를 쓰지 않고 요청을 네트워크로 그대로 통과시킵니다(낡은 예약 화면 방지). */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+      /* http 로 열었거나 브라우저가 막은 경우 — 보드는 그대로 동작합니다. */
+    });
+  });
+})();
+</script>
 </body>
 </html>

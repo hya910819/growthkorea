@@ -50,6 +50,7 @@ rm -rf "$DIR/wagzag-booking"
 mkdir -p "$DIR/wagzag-booking/assets"
 cp "$BOOK/dist/wagzag-booking.html" "$DIR/wagzag-booking/index.html"
 cp "$BOOK/dist/manifest.webmanifest" "$DIR/wagzag-booking/manifest.webmanifest"
+cp "$BOOK/dist/sw.js" "$DIR/wagzag-booking/sw.js"
 cp "$BOOK"/dist/assets/*.png "$DIR/wagzag-booking/assets/"
 
 echo "== 6) 크리에이터스 플랫폼 빌드·복사"
@@ -83,10 +84,15 @@ done
 [ "$(ls "$DIR"/rank/assets/evidence/*.webp 2>/dev/null | wc -l)" -ge 14 ] || { echo "   ✗ 증거 캡처 누락"; exit 1; }
 [ -s "$DIR/wagzag-booking/index.html" ] || { echo "   ✗ 누락: wagzag-booking/index.html"; exit 1; }
 [ -s "$DIR/wagzag-booking/manifest.webmanifest" ] || { echo "   ✗ 누락: wagzag-booking/manifest.webmanifest"; exit 1; }
-for f in favicon.png apple-touch-icon.png icon-192.png icon-512.png; do
+for f in favicon.png apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png; do
   [ -s "$DIR/wagzag-booking/assets/$f" ] || { echo "   ✗ 누락: wagzag-booking/assets/$f"; exit 1; }
 done
+[ -s "$DIR/wagzag-booking/sw.js" ] || { echo "   ✗ 누락: wagzag-booking/sw.js"; exit 1; }
+grep -q "addEventListener('fetch'" "$DIR/wagzag-booking/sw.js" || { echo "   ✗ sw.js 에 fetch 처리기 없음"; exit 1; }
+grep -q "navigator.serviceWorker.register('./sw.js'" "$DIR/wagzag-booking/index.html" || { echo "   ✗ index.html 에 서비스 워커 등록 없음"; exit 1; }
 grep -q '"assets/icon-512.png"' "$DIR/wagzag-booking/manifest.webmanifest" || { echo "   ✗ 매니페스트에 icon-512 없음"; exit 1; }
+grep -q '"assets/icon-maskable-512.png"' "$DIR/wagzag-booking/manifest.webmanifest" || { echo "   ✗ 매니페스트에 icon-maskable-512 없음"; exit 1; }
+grep -q '"display": "standalone"' "$DIR/wagzag-booking/manifest.webmanifest" || { echo "   ✗ 매니페스트 display standalone 아님"; exit 1; }
 grep -q 'rel="manifest" href="manifest.webmanifest"' "$DIR/wagzag-booking/index.html" || { echo "   ✗ index.html 에 매니페스트 링크 없음"; exit 1; }
 [ -s "$DIR/creator/index.html" ] || { echo "   ✗ 누락: creator/index.html"; exit 1; }
 [ -s "$DIR/platform/index.html" ] || { echo "   ✗ 누락: platform/index.html"; exit 1; }
