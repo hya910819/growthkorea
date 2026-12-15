@@ -794,7 +794,7 @@ input,select,textarea{font:inherit;color:inherit}
     </div>
 
     <h1 class="lock-title">직원용 예약 보드</h1>
-    <p class="lock-sub">매장 공용 <b>4자리 PIN</b>을 입력해 주세요.<br>한 번 입력하면 이 기기에서는 다시 묻지 않습니다.</p>
+    <p class="lock-sub">매장 공용 <b>4자리 PIN</b>을 입력해 주세요.<br>보드를 열 때마다 PIN을 입력합니다.</p>
 
     <div class="pin-dots" id="pin-dots" role="status" aria-live="polite" aria-label="PIN 입력 상태">
       <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -1276,6 +1276,8 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
 
   /* ----------------------------- 상수 ----------------------------- */
   var STORE_KEY = 'wz.booking.v1';
+  /* 예전 버전은 PIN 을 여기(localStorage)에 남겨 두고 다시 열 때 자동으로 풀었습니다.
+     2026-12-15 요청: 보드를 열 때마다 PIN 을 다시 받습니다 → 저장하지 않고, 남아 있으면 지웁니다. */
   var PIN_KEY = 'wz.booking.pin';
   var SYNC_KEY = 'wz.booking.sync';
   var SEED = (typeof window !== 'undefined' && window.WZ_SEED) || '';
@@ -2400,7 +2402,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     if (!p) p = decrypt(pin, SEED);
     if (!p) return false;
     applyPayload(p, pin);
-    try { localStorage.setItem(PIN_KEY, pin); } catch (e) {}
+    forgetPin();   // PIN 은 메모리(state.pin)에만 — 저장소에 남기지 않습니다
     if (!stored) save(true);
     showApp();
     return true;
@@ -2415,7 +2417,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     }
   }
   function lockApp() {
-    try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+    forgetPin();
     stopAutoSync();
     SYNC.busy = false;
     state.pin = null;
@@ -3096,18 +3098,22 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
   }
 
   /* ----------------------------- 시작 ----------------------------- */
+  /* 저장소에 남은 예전 PIN(자동 잠금 해제용)을 지웁니다 — localStorage · sessionStorage 모두. */
+  function forgetPin() {
+    try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(PIN_KEY); } catch (e) {}
+  }
   function boot() {
     loadSyncConf();
     bind();
-    var saved = null;
-    try { saved = localStorage.getItem(PIN_KEY); } catch (e) { saved = null; }
-    if (saved && unlock(saved)) {
-      pinBuf = '';
-      paintPin();
-    } else {
-      $('#lock-screen').hidden = false;
-      $('#app').hidden = true;
-    }
+    /* 2026-12-15 요청: 새 탭·앱 재실행·새로고침 어느 쪽이든 항상 PIN 입력 화면부터.
+       (예전처럼 기억해 둔 PIN 으로 자동 해제하지 않습니다. 이미 로그인해 둔 기기도 바로 적용됩니다.) */
+    forgetPin();
+    pinBuf = '';
+    paintPin();
+    setPinError('');
+    $('#lock-screen').hidden = false;
+    $('#app').hidden = true;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
