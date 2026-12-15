@@ -2838,19 +2838,48 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     state.items = (p.items || []).map(normalize).sort(byDateAsc);
     state.calMonth = defaultMonth();
   }
+  /* 2026-12-15 핫픽스: 기기에 남은 **예전 4자리 PIN(1212) 캐시**가 새 6자리 PIN 입력을 막던 문제.
+     예전 코드는 저장된 캐시(wz.booking.v1)를 새 PIN 으로 풀지 못하면 곧바로 잠금 실패로 처리해,
+     그 폰에서는 어떤 PIN 을 넣어도 보드에 들어갈 수 없었습니다.
+     이제는 ① 입력한 PIN 이 현재 보드 PIN 인지 SEED 로 먼저 확인하고(아니면 실패),
+             ② 기기 캐시는 **같은 PIN 으로 풀릴 때만** 쓰고,
+             ③ 예전 PIN 으로 암호화된 구형 캐시면 버리고 SEED 로 들어간 뒤(지우지 않고 한 번 보관)
+                새 PIN 기준 캐시로 덮어씁니다. */
   function unlock(pin) {
     if (!PIN_RE.test(pin)) return false;
+    var seedPayload = decrypt(pin, SEED);
+    if (!seedPayload) return false;                 // 보드 PIN 이 아니면 여기서 차단
     var stored = null;
     try { stored = localStorage.getItem(STORE_KEY); } catch (e) { stored = null; }
     var p = stored ? decrypt(pin, stored) : null;
-    if (stored && !p) return false;
-    if (!p) p = decrypt(pin, SEED);
-    if (!p) return false;
+    var legacyCache = !!stored && !p;               // 예전 PIN 으로 암호화된 구형 캐시
+    if (!p) p = seedPayload;
     applyPayload(p, pin);
     forgetPin();   // PIN 은 메모리(state.pin)에만 — 저장소에 남기지 않습니다
-    if (!stored) save(true);
+    if (!stored || legacyCache) {
+      if (legacyCache) archiveLegacyStore(stored);
+      save(true);
+    }
+    migrateSyncPin(pin);
     showApp();
     return true;
+  }
+  /** 풀리지 않는 구형 캐시는 지우지 않고 따로 보관합니다(되돌릴 여지를 남김). */
+  function archiveLegacyStore(raw) {
+    if (!raw) return;
+    try { localStorage.setItem(STORE_KEY + '.legacy', raw); } catch (e) { /* 보관 실패는 무시 */ }
+  }
+  /** 기기에 남은 예전 4자리 연동 PIN(wz.booking.sync)을 지금 보드 PIN 으로 맞춥니다. */
+  function migrateSyncPin(pin) {
+    if (!SYNC.pin || PIN_RE.test(SYNC.pin)) return;   // 저장된 연동 PIN 이 없거나 이미 6자리면 그대로
+    SYNC.pin = pin;
+    try {
+      var conf = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
+      if (conf && conf.saved === true) {
+        conf.pin = pin;
+        localStorage.setItem(SYNC_KEY, JSON.stringify(conf));
+      }
+    } catch (e) { /* 저장 실패는 무시 — 메모리의 연동 PIN 은 이미 새 PIN */ }
   }
   function showApp() {
     /* PIN 인증 = 직원(관리자) 모드 — 보기 전용 화면 요소를 모두 되돌립니다. */
