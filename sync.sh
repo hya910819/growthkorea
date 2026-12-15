@@ -45,8 +45,12 @@ cp "$RANK"/preview/daily-cards/html/*.html "$DIR/rank/cards/" 2>/dev/null || tru
 
 echo "== 5) 와그자그 예약 보드 복사"
 python3 "$BOOK/build.py"
-mkdir -p "$DIR/wagzag-booking"
+# 바로가기 아이콘·매니페스트까지 같이 올려야 홈 화면·바탕화면 바로가기에 전용 아이콘이 나옵니다.
+rm -rf "$DIR/wagzag-booking"
+mkdir -p "$DIR/wagzag-booking/assets"
 cp "$BOOK/dist/wagzag-booking.html" "$DIR/wagzag-booking/index.html"
+cp "$BOOK/dist/manifest.webmanifest" "$DIR/wagzag-booking/manifest.webmanifest"
+cp "$BOOK"/dist/assets/*.png "$DIR/wagzag-booking/assets/"
 
 echo "== 6) 크리에이터스 플랫폼 빌드·복사"
 python3 "$DIR/../creator-platform/build.py"
@@ -78,6 +82,12 @@ done
 [ -s "$DIR/rank/index.html" ] || { echo "   ✗ 누락: rank/index.html"; exit 1; }
 [ "$(ls "$DIR"/rank/assets/evidence/*.webp 2>/dev/null | wc -l)" -ge 14 ] || { echo "   ✗ 증거 캡처 누락"; exit 1; }
 [ -s "$DIR/wagzag-booking/index.html" ] || { echo "   ✗ 누락: wagzag-booking/index.html"; exit 1; }
+[ -s "$DIR/wagzag-booking/manifest.webmanifest" ] || { echo "   ✗ 누락: wagzag-booking/manifest.webmanifest"; exit 1; }
+for f in favicon.png apple-touch-icon.png icon-192.png icon-512.png; do
+  [ -s "$DIR/wagzag-booking/assets/$f" ] || { echo "   ✗ 누락: wagzag-booking/assets/$f"; exit 1; }
+done
+grep -q '"assets/icon-512.png"' "$DIR/wagzag-booking/manifest.webmanifest" || { echo "   ✗ 매니페스트에 icon-512 없음"; exit 1; }
+grep -q 'rel="manifest" href="manifest.webmanifest"' "$DIR/wagzag-booking/index.html" || { echo "   ✗ index.html 에 매니페스트 링크 없음"; exit 1; }
 [ -s "$DIR/creator/index.html" ] || { echo "   ✗ 누락: creator/index.html"; exit 1; }
 [ -s "$DIR/platform/index.html" ] || { echo "   ✗ 누락: platform/index.html"; exit 1; }
 [ -s "$DIR/platform/assets/data.js" ] || { echo "   ✗ 누락: platform/assets/data.js"; exit 1; }
@@ -91,4 +101,4 @@ done
 if grep -qE "<script[^>]+src=|<link[^>]+rel=\"stylesheet\"" "$DIR/creator/index.html"; then
   echo "   ✗ creator/index.html 에 외부 스크립트·스타일 참조가 있습니다"; exit 1
 fi
-echo "   완료 · index.html $(wc -c < "$DIR/index.html" | tr -d ' ') bytes · assets $(ls "$DIR"/assets | wc -l | tr -d ' ')개 · rank $(wc -c < "$DIR/rank/index.html" | tr -d ' ') bytes · wagzag-booking $(wc -c < "$DIR/wagzag-booking/index.html" | tr -d ' ') bytes · creator $(wc -c < "$DIR/creator/index.html" | tr -d ' ') bytes · platform $(wc -c < "$DIR/platform/index.html" | tr -d ' ') bytes"
+echo "   완료 · index.html $(wc -c < "$DIR/index.html" | tr -d ' ') bytes · assets $(ls "$DIR"/assets | wc -l | tr -d ' ')개 · rank $(wc -c < "$DIR/rank/index.html" | tr -d ' ') bytes · wagzag-booking $(wc -c < "$DIR/wagzag-booking/index.html" | tr -d ' ') bytes + 아이콘 $(ls "$DIR"/wagzag-booking/assets | wc -l | tr -d ' ')개 · creator $(wc -c < "$DIR/creator/index.html" | tr -d ' ') bytes · platform $(wc -c < "$DIR/platform/index.html" | tr -d ' ') bytes"
