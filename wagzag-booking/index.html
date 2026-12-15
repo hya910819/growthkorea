@@ -268,7 +268,9 @@ input,select,textarea{font:inherit;color:inherit}
 .cal-week span{text-align:left;font-size:10px;font-weight:800;color:var(--muted-2);padding:2px 0 2px 4px}
 .cal-week .sun{color:#d05252}
 .cal-week .sat{color:#3f6fd8}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;grid-auto-rows:58px}
+/* 줄 높이는 기본 58px 이고, 배지가 3줄(일반·체험단·대관)인 주는 그 줄만 필요한 만큼 늘어납니다
+   (2026-12-15 · 대관 배지 추가) — 3줄이어도 잘리지 않고, 나머지 주는 그대로 58px. */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;grid-auto-rows:minmax(58px, auto)}
 /* 날짜 칸 — 날짜 숫자는 좌측 상단에 작게, 그 아래 남는 공간에 예약 팀·인원 배지
    (2026-12-14 요청: "날짜를 좌측상단에 조금 배치, 예약팀·인원수가 좀더 잘보이게") */
 .cal-cell{position:relative;height:100%;overflow:hidden;border-radius:9px;background:#fafbfe;border:1px solid transparent;
@@ -306,15 +308,19 @@ input,select,textarea{font:inherit;color:inherit}
 /* 선택된 날(파란 채움)에서는 파란 줄을 흰 바탕으로 뒤집어 읽히게 합니다 */
 .cal-cell.sel .cal-line.gen{background:#fff;background-image:none;border-color:rgba(255,255,255,.75);color:var(--primary-700);box-shadow:none}
 .cal-cell.sel .cal-line.exp{background:var(--lime-bright);background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));color:var(--lime-ink)}
-/* 대관이 있는 날 — 일반 줄과 별도로 오른쪽 위에 작은 '대관' 태그 (2026-12-15 요청)
-   날짜 숫자(왼쪽)와 겹치지 않게 오른쪽 위에 붙이고, 좁은 폰(320px)에서도 두 자리 날짜와
-   나란히 들어가도록 날짜 숫자를 한 단계 줄이고 글자를 칸 폭에 맞춰 줄입니다. */
-.cal-cell.has-rental .cal-day{font-size:10px;padding-left:3px}
-.cal-rental{position:absolute;top:2px;right:1px;z-index:1;padding:0 2px;border-radius:4px;
-  background:#b45309;background-image:linear-gradient(140deg,#d97706,#b45309);color:#fff;
-  font-size:min(8px, 20cqw);font-weight:800;line-height:1.3;letter-spacing:-.04em;white-space:nowrap;
-  box-shadow:0 2px 5px -3px rgba(120,70,0,.9);pointer-events:none}
-.cal-cell.sel .cal-rental{background:#fff;background-image:none;color:#8a5400;border:1px solid rgba(255,255,255,.6)}
+/* 대관이 있는 날 — 일반(파랑)·체험단(연두)과 **같은 크기·모양**의 주황 줄 (2026-12-15 요청)
+   "대관은 체크하면 달력에 주황색으로 대관 50명 이런식으로 나오게해서 한번보여줘"
+   → 달력 배지에는 인원을 '대관 50명' 한 줄로 적고(2팀 이상도 같은 크기로 보이게),
+   팀 수는 칸의 낭독 문구·말풍선(aria/title)에 '대관 2팀 75명' 처럼 남깁니다.
+   폰 390px 칸의 배지 폭이 약 40px 라 글자 크기를 칸 폭(container query)에 비례해 줄이며,
+   7자 이상('대관 110명')은 `.tight` 로 한 단계 더 줄여 말줄임·줄바꿈 없이 넣습니다. */
+.cal-line.rt{background:#f59e0b;background-image:linear-gradient(140deg,#fbbf24,#f59e0b);
+  border-color:#d97706;color:#3b1e00;box-shadow:0 2px 5px -4px rgba(180,83,9,.9);
+  font-size:min(9.5px, 19cqw)}
+.cal-line.rt.tight{font-size:min(8.2px, 17cqw);letter-spacing:-.06em}
+/* 선택된 날(파란 채움)에서는 주황 줄도 흰 바탕으로 뒤집어 읽히게 합니다 */
+.cal-cell.sel .cal-line.rt{background:#fff;background-image:none;border-color:rgba(255,255,255,.75);
+  color:#8a5400;box-shadow:none}
 /* 체험단이 있는 날 — 연두 테두리로 한 번 더 구분 */
 .cal-cell.has-ex{border-color:var(--lime-line);background:linear-gradient(180deg,var(--lime-050),#fff)}
 .cal-cell.has-ex.today{background:linear-gradient(180deg,#f0fbdb,#eff5ff)}
@@ -327,6 +333,56 @@ input,select,textarea{font:inherit;color:inherit}
 .cal-legend .lg-dot.ex{background:var(--lime)}
 .cal-legend .lg-dot.rt{background:#d97706}
 .cal-legend .lg-sep{color:#cdd3e2;font-weight:800}
+
+/* ================== 보는 달의 상태별 집계 (2026-12-15) ==================
+   사용자 요청: "12월 예약확정,방문완료,취소노쇼도 매달 각각 수치도 따로볼수있으면좋겠어"
+   달력 바로 아래 — 달력에서 고른 달의 예약확정(초록) / 방문완료(회색) / 취소·노쇼(빨강)를
+   팀·인원으로 나란히 셉니다. 카드 배지 색(.is-conf·.is-done·.is-cancel)과 같은 색을 씁니다.
+   폰 390px 세 칸 ≈ 106px — '12팀 · 136명'이 한 줄에 들어가게 글자를 폭에 맞춰 줄입니다.
+   ======================================================================= */
+.cal-status{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.cs-head{display:flex;align-items:center;gap:5px;min-width:0;margin:0 1px 6px}
+.cs-title{font-size:10.5px;font-weight:800;color:#3d4a66;letter-spacing:-.01em;white-space:nowrap}
+.cs-mode{font-size:8.5px;font-weight:800;padding:1px 6px;border-radius:999px;line-height:1.4;
+  white-space:nowrap;flex:0 0 auto;background:#eef1f8;color:var(--muted);border:1px solid var(--line)}
+.cs-mode.gen{background:var(--primary-050);color:var(--primary-700);border-color:var(--primary-100)}
+.cs-mode.exp{background:var(--lime-100);color:var(--lime-strong);border-color:var(--lime-line)}
+.cs-range{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--muted-2);
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cs{display:flex;flex-direction:column;gap:1px;min-width:0;padding:6px 8px 5px;
+  border-radius:11px;border:1px solid;box-shadow:var(--shadow-xs)}
+.cs-label{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;line-height:1.2;
+  letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cs-label::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.cs-value{display:flex;align-items:baseline;gap:1px;font-size:clamp(9.6px, 2.85vw, 11.5px);font-weight:800;
+  letter-spacing:-.04em;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;
+  white-space:nowrap;min-width:0}
+.cs-value i{font-style:normal;font-size:8.8px;font-weight:700;color:var(--muted);margin-left:1px}
+.cs-sep{color:#c3cbdd;font-weight:800;margin:0 2px;font-size:9px}
+.cs.conf{background:linear-gradient(160deg,#eefaf4,#fff 78%);border-color:var(--green-line);color:#087a54}
+.cs.done{background:linear-gradient(160deg,#f5f7fc,#fff 78%);border-color:var(--line);color:#4a5670}
+.cs.cancel{background:linear-gradient(160deg,#fdf2f2,#fff 78%);border-color:var(--red-line);color:#b93232}
+.cs-note{font-size:9px;font-weight:700;color:var(--muted-2);margin:6px 1px 0;line-height:1.4}
+/* 아주 좁은 폰(320px) — 세 칸이면 숫자가 뻑뻑해져서 라벨 왼쪽·숫자 오른쪽 한 줄씩 세 줄로 */
+@media (max-width:359px){
+  .cs-grid{grid-template-columns:minmax(0,1fr);gap:4px}
+  .cs{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px}
+  .cs-label{font-size:10px}
+  .cs-value{font-size:11.5px}
+}
+@media (min-width:560px){
+  .cs{padding:7px 10px 6px;border-radius:13px}
+  .cs-label{font-size:10px}
+  .cs-value{font-size:clamp(11.5px, 2.1vw, 13px)}
+  .cs-value i{font-size:9.5px}
+}
+@media (min-width:900px){
+  .cs-grid{gap:7px}
+  .cs{padding:8px 11px 7px}
+  .cs-value{font-size:13.5px}
+  .cs-value i{font-size:10px}
+}
 
 /* =============================== 목록 ================================== */
 .list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 10px}
@@ -593,7 +649,7 @@ input,select,textarea{font:inherit;color:inherit}
   .period-range{font-size:10px}
   .period-value{font-size:18px}
   .period-value i{font-size:11px}
-  .cal-grid{grid-auto-rows:58px}
+  .cal-grid{grid-auto-rows:minmax(58px, auto)}
   .cal-cell{min-height:0}
   .cal-cell .cal-day{font-size:12px}
   .modal{align-items:center}
@@ -607,7 +663,7 @@ input,select,textarea{font:inherit;color:inherit}
     align-items:start;grid-template-areas:"cal list"}
   .cal{grid-area:cal;order:0}
   .list-panel{grid-area:list;order:0}
-  .cal-grid{grid-auto-rows:60px}
+  .cal-grid{grid-auto-rows:minmax(60px, auto)}
   .foot-note{text-align:left}
 }
 /* 760~899px 2단에서는 달력 칸이 폰보다 좁아(약 32px) 배지 글자를 살짝 줄여 넘침을 막습니다 */
@@ -641,7 +697,7 @@ input,select,textarea{font:inherit;color:inherit}
   .card{padding:14px 15px 12px}
   .when .date,.when .time{font-size:16px}
   .who .name{font-size:16px}
-  .cal-grid{grid-auto-rows:58px}
+  .cal-grid{grid-auto-rows:minmax(58px, auto)}
   .foot-note{text-align:left;margin-top:16px}
 }
 @media (min-width:1024px){
@@ -656,7 +712,7 @@ input,select,textarea{font:inherit;color:inherit}
   .hero-copy h1{font-size:28px}
   .kpi-row{gap:12px}
   .kpi{padding:14px 16px 13px}
-  .cal-grid{grid-auto-rows:64px}
+  .cal-grid{grid-auto-rows:minmax(64px, auto)}
   .cal-cell .cal-day{font-size:13px}
   .panel{padding:18px}
   .list-panel{padding:16px 14px 14px}
@@ -667,7 +723,7 @@ input,select,textarea{font:inherit;color:inherit}
 @media (min-width:1700px){
   :root{--shell:1400px}
   .kpi-value{font-size:25px}
-  .cal-grid{grid-auto-rows:68px}
+  .cal-grid{grid-auto-rows:minmax(68px, auto)}
 }
 
 /* =========================== 구글 시트 연동 배지 ======================== */
@@ -936,6 +992,35 @@ input,select,textarea{font:inherit;color:inherit}
           <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
+
+        <!-- ============ 보는 달의 상태별 집계 (2026-12-15 요청) ============
+             사용자 요청: "12월 예약확정,방문완료,취소노쇼도 매달 각각 수치도 따로볼수있으면좋겠어"
+             → 달력에서 고른 달(기본 이번 달 · < > 로 달을 바꾸면 그 달)의 예약확정 / 방문완료 /
+               취소·노쇼를 각각 팀·인원으로 셉니다. 위 '이번 주 · 이번 달'(취소·노쇼 제외)과
+               헷갈리지 않도록 라벨을 따로 적고, 전체 / 예약자 / 체험단 탭을 따라갑니다. -->
+        <div class="cal-status" id="cal-status" aria-label="12월 상태별 집계">
+          <div class="cs-head">
+            <b class="cs-title" id="cs-title">12월 상태별</b>
+            <span class="cs-mode" id="cs-mode" hidden>전체</span>
+            <span class="cs-range" id="cs-range">12/1~12/31</span>
+          </div>
+          <div class="cs-grid">
+            <div class="cs conf" id="cs-conf">
+              <span class="cs-label">예약확정</span>
+              <b class="cs-value"><span id="cs-conf-teams">0</span><i>팀</i><span class="cs-sep">·</span><span id="cs-conf-people">0</span><i>명</i></b>
+            </div>
+            <div class="cs done" id="cs-done">
+              <span class="cs-label">방문완료</span>
+              <b class="cs-value"><span id="cs-done-teams">0</span><i>팀</i><span class="cs-sep">·</span><span id="cs-done-people">0</span><i>명</i></b>
+            </div>
+            <div class="cs cancel" id="cs-cancel">
+              <span class="cs-label">취소·노쇼</span>
+              <b class="cs-value"><span id="cs-cancel-teams">0</span><i>팀</i><span class="cs-sep">·</span><span id="cs-cancel-people">0</span><i>명</i></b>
+            </div>
+          </div>
+          <p class="cs-note" id="cs-note">달력에서 고른 달 기준 · 취소·노쇼까지 포함</p>
+        </div>
+
         <p class="cal-legend"><span class="lg-dot"></span>일반 예약<span class="lg-sep">·</span><span class="lg-dot ex"></span>체험단<span class="lg-sep">·</span><span class="lg-dot rt"></span>대관<span class="lg-sep">·</span>날짜를 누르면 그날 예약만 모아 봅니다</p>
       </section>
 
@@ -1658,16 +1743,19 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     var y = base.getFullYear(), m = base.getMonth();
     $('#cal-title').textContent = y + '년 ' + (m + 1) + '월';
 
-    /* 그날 유효 예약(취소·노쇼 제외)을 일반·체험단으로 나눠 셉니다.
+    /* 그날 유효 예약(취소·노쇼 제외)을 일반·체험단·대관으로 나눠 셉니다.
        2026-12-14 요청: "달력에 일반 예약과 체험단 예약 각각 보이게" →
        일반은 파란 줄 'N팀 M명', 체험단은 연두 줄 'N팀 M명' (둘 다 있으면 두 줄)
-       2026-12-15 요청: 대관이 있는 날은 일반 줄과 별도로 작은 '대관' 태그를 달력 칸에 표시 */
+       2026-12-15 요청: "대관은 체크하면 달력에 주황색으로 대관 50명 이런식으로" →
+       대관이 있는 날은 일반·체험단과 같은 크기·모양의 주황 줄 '대관 50명'(2팀 이상 '대관 2팀 75명').
+       같은 날 인원이 두 번 세어지지 않도록 파란 줄(일반)에서는 대관을 빼고 주황 줄로 따로 셉니다. */
     var counts = {};
     state.items.forEach(function (it) {
       if (isDead(it)) return;
-      var c = counts[it.date] || (counts[it.date] = { gn: 0, gp: 0, en: 0, ep: 0, rt: 0 });
+      var c = counts[it.date] || (counts[it.date] = { gn: 0, gp: 0, en: 0, ep: 0, rt: 0, rp: 0 });
       if (it.type === TYPE_EXP) { c.en += 1; c.ep += num(it.party); }
-      else { c.gn += 1; c.gp += num(it.party); if (it.rental) c.rt += 1; }
+      else if (it.rental) { c.rt += 1; c.rp += num(it.party); }
+      else { c.gn += 1; c.gp += num(it.party); }
     });
 
     var cells = [];
@@ -1699,16 +1787,18 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       var sums = [];
       if (cn && cn.gn) sums.push(calSum('gen', cn.gn, cn.gp));
       if (cn && cn.en) sums.push(calSum('exp', cn.en, cn.ep));
+      if (cn && cn.rt) sums.push(calRental(cn.rt, cn.rp));
       var spoken = cn ? calSumText(cn) : '';
       return '<button type="button" class="' + cls.join(' ') + '" data-date="' + c.date + '"' +
         ' aria-label="' + c.date + (spoken ? ' · ' + spoken : '') + '"' +
         ' title="' + c.date + (spoken ? ' · ' + spoken : '') + '"' +
         (c.date === state.selectedDate ? ' aria-pressed="true"' : '') + '>' +
         '<span class="cal-day">' + parseYmd(c.date).getDate() + '</span>' +
-        (cn && cn.rt ? '<span class="cal-rental">대관</span>' : '') +
         (sums.length ? '<span class="cal-lines">' + sums.join('') + '</span>' : '') +
         '</button>';
     }).join('');
+
+    renderMonthStatus();
   }
 
   /** 달력 칸 한 줄 — 'N팀 M명'. 일반 = 파랑, 체험단 = 연두.
@@ -1719,13 +1809,83 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
     return '<span class="cal-line ' + kind + tight + '">' + txt + '</span>';
   }
 
-  /** 화면 낭독기·말풍선용 — '일반 2팀 16명 · 체험단 1팀 2명' */
+  /** 대관 줄 — '대관 50명' (2026-12-15 요청: "달력에 주황색으로 대관 50명 이런식으로").
+      폰 390px 칸의 배지 폭이 약 40px 라, 팀 수까지 붙인 '대관 2팀 75명'은 같은 줄에 넣으려면
+      글자가 6.7px 까지 줄어 다른 배지보다 눈에 띄게 작아집니다(측정). 그래서 달력 배지는
+      **인원만** 한 줄로 적고, 팀 수는 칸의 낭독 문구·말풍선(aria/title)에 그대로 남깁니다. */
+  function calRental(teams, people) {
+    var txt = '대관 ' + people + '명';
+    var tight = txt.length > 6 ? ' tight' : '';
+    return '<span class="cal-line rt' + tight + '">' + txt + '</span>';
+  }
+
+  /** 화면 낭독기·말풍선용 — '일반 2팀 16명 · 체험단 1팀 2명 · 대관 1팀 50명' */
   function calSumText(cn) {
     var out = [];
     if (cn.gn) out.push('일반 ' + cn.gn + '팀 ' + cn.gp + '명');
     if (cn.en) out.push('체험단 ' + cn.en + '팀 ' + cn.ep + '명');
-    if (cn.rt) out.push('대관 ' + cn.rt + '팀');
+    if (cn.rt) out.push('대관 ' + cn.rt + '팀 ' + cn.rp + '명');
     return out.join(' · ');
+  }
+
+  /* ============ 보는 달의 상태별 집계 (2026-12-15 요청) ============
+     "12월 예약확정,방문완료,취소노쇼도 매달 각각 수치도 따로볼수있으면좋겠어"
+     → 달력에서 고른 달(기본 이번 달 · < > 로 달을 바꾸면 그 달)의 예약확정 / 방문완료 /
+       취소·노쇼를 각각 팀·인원으로 셉니다. 위 '이번 주 · 이번 달' 카드는 '취소·노쇼 제외'라
+       숫자가 다를 수 있으므로 이 칸은 라벨을 따로 적고, 전체 / 예약자 / 체험단 탭을 따라갑니다. */
+  function monthStatusRange() {
+    var base = state.calMonth || new Date();
+    var y = base.getFullYear(), m = base.getMonth();
+    return {
+      year: y, month: m + 1,
+      start: ymd(new Date(y, m, 1)),
+      end: ymd(new Date(y, m, new Date(y, m + 1, 0).getDate()))
+    };
+  }
+  function statusCounts(from, to, type) {
+    var out = { conf: { teams: 0, people: 0 }, done: { teams: 0, people: 0 }, dead: { teams: 0, people: 0 } };
+    state.items.forEach(function (i) {
+      if (i.date < from || i.date > to) return;
+      if (type && i.type !== type) return;
+      var g = i.status === '예약확정' ? out.conf : i.status === '방문완료' ? out.done : out.dead;
+      g.teams += 1;
+      g.people += num(i.party);
+    });
+    return out;
+  }
+  function renderMonthStatus() {
+    var box = $('#cal-status');
+    if (!box) return;
+    var r = monthStatusRange();
+    var mode = state.periodType;
+    var picked = mode === TYPE_EXP ? '체험단' : mode === TYPE_GENERAL ? '예약자' : '';
+    var c = statusCounts(r.start, r.end, picked ? mode : '');
+    var thisYear = new Date().getFullYear();
+    var title = (r.year === thisYear ? '' : r.year + '년 ') + r.month + '월 상태별';
+    var range = md(r.start) + '~' + md(r.end);
+
+    $('#cs-title').textContent = title;
+    $('#cs-range').textContent = range;
+    var chip = $('#cs-mode');
+    if (chip) {
+      chip.textContent = picked || '전체';
+      chip.hidden = !picked;
+      chip.className = 'cs-mode' + (mode === TYPE_EXP ? ' exp' : mode === TYPE_GENERAL ? ' gen' : '');
+    }
+    [['conf', c.conf], ['done', c.done], ['cancel', c.dead]].forEach(function (p) {
+      var t = $('#cs-' + p[0] + '-teams'), n = $('#cs-' + p[0] + '-people');
+      if (t) t.textContent = p[1].teams;
+      if (n) n.textContent = p[1].people;
+    });
+    var note = $('#cs-note');
+    if (note) note.textContent = '달력에서 고른 달 기준 · 취소·노쇼까지 포함' + (picked ? ' · ' + picked + '만' : '');
+
+    var total = c.conf.teams + c.done.teams + c.dead.teams;
+    box.setAttribute('aria-label', title + ' ' + range + (picked ? ' ' + picked + '만' : '') +
+      ' · 예약확정 ' + c.conf.teams + '팀 ' + c.conf.people + '명' +
+      ' · 방문완료 ' + c.done.teams + '팀 ' + c.done.people + '명' +
+      ' · 취소·노쇼 ' + c.dead.teams + '팀 ' + c.dead.people + '명' +
+      ' · 모두 ' + total + '팀');
   }
 
   function cardHTML(it) {
@@ -2787,6 +2947,7 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       if (!btn) return;
       state.periodType = btn.getAttribute('data-ptype');
       renderPeriod();
+      renderMonthStatus();   // 달력 아래 '보는 달 상태별'도 같은 구분을 따라갑니다 (2026-12-15)
     });
 
     /* 예약 구분 필터 (전체 · 일반 · 체험단) */
