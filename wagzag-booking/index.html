@@ -325,10 +325,15 @@ input,select,textarea{font:inherit;color:inherit}
 .card.is-exp::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;
   background:linear-gradient(180deg,var(--lime-bright),var(--lime))}
 .card.is-exp.canceled::before{opacity:.35}
-.type-tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:6px;
-  background:var(--lime-bright);background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));
-  color:var(--lime-ink);font-size:10px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
-.type-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--lime-ink);opacity:.55}
+/* 이름 앞 구분 배지 — 크기·모양·정렬 규칙은 두 가지가 같습니다.
+   체험단 = 연두 '체험단' · 일반 예약 = 파랑 '예약자' (2026-12-15 요청) */
+.type-tag,.booker-tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:6px;
+  font-size:10px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto;white-space:nowrap}
+.type-tag::before,.booker-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55}
+.type-tag{background:var(--lime-bright);background-image:linear-gradient(140deg,#b3ec3c,var(--lime-bright));
+  color:var(--lime-ink)}
+.booker-tag{background:var(--primary-100);background-image:linear-gradient(140deg,#bccdff,#82a0ff);
+  color:#16257f}
 /* 제공내역 배지 — 체험단 카드에 어떤 이용권을 제공했는지 (2026-12-14 요청) */
 /* 제공내역(이용권 금액) — 전화번호 아래 비고 영역 안에서 금액을 앞에 강조 (2026-12-14 요청) */
 .benefit-tag{display:inline-flex;align-items:center;gap:4px;height:21px;max-width:100%;padding:0 9px 0 8px;
@@ -1487,7 +1492,9 @@ window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpSh
       '<span class="time" title="' + esc(it.time) + '">' + esc(timeKo(it.time)) + '</span>' +
       (dd ? '<span class="dday' + (dd.soon ? ' soon' : '') + '">' + dd.text + '</span>' : '') +
       '</div><span class="badge ' + (STATUS_CLASS[st] || 'is-done') + '">' + esc(st) + '</span></div>' +
-      '<div class="who">' + (isExp ? '<span class="type-tag">체험단</span>' : '') +
+      /* 이름 앞 구분 배지 — 체험단은 연두 '체험단', 일반 예약은 파란 '예약자'.
+         2026-12-15 요청: "일반 예약에도 이름 앞에 예약자 배지" → 두 배지는 같은 클래스 규칙(크기·모양·정렬)을 씁니다. */
+      '<div class="who">' + (isExp ? '<span class="type-tag">체험단</span>' : '<span class="booker-tag">예약자</span>') +
       '<span class="name">' + esc(it.name) + '</span>' +
       '<span class="party' + (group ? ' group' : '') + '">' + num(it.party) + '명</span>' +
       (group ? '<span class="group-tag">단체</span>' : '') + '</div>';
