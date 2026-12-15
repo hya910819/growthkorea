@@ -266,8 +266,8 @@ input,select,textarea{font:inherit;color:inherit}
   font-size:10.5px;font-weight:800;border:1px solid var(--primary-100)}
 .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:5px}
 .cal-week span{text-align:left;font-size:10px;font-weight:800;color:var(--muted-2);padding:2px 0 2px 4px}
-.cal-week .sun{color:#d05252}
-.cal-week .sat{color:#3f6fd8}
+.cal-week .sun{color:#bf3a3a}
+.cal-week .sat{color:#3560c8}
 /* 줄 높이는 기본 58px 이고, 배지가 3줄(일반·체험단·대관)인 주는 그 줄만 필요한 만큼 늘어납니다
    (2026-12-15 · 대관 배지 추가) — 3줄이어도 잘리지 않고, 나머지 주는 그대로 58px. */
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;grid-auto-rows:minmax(58px, auto)}
@@ -280,13 +280,14 @@ input,select,textarea{font:inherit;color:inherit}
 .cal-cell .cal-day{font-size:11px;font-weight:800;line-height:1;align-self:flex-start;padding:0 0 0 4px;
   font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cal-cell.out{opacity:.32}
-.cal-cell.sun .cal-day{color:#d05252}
-.cal-cell.sat .cal-day{color:#3f6fd8}
+.cal-cell.sun .cal-day{color:#bf3a3a}
+.cal-cell.sat .cal-day{color:#3560c8}
 .cal-cell.today{background:var(--primary-050);border-color:var(--primary-100)}
 .cal-cell.today .cal-day{color:var(--primary-700);font-weight:800}
 .cal-cell.sel{background:linear-gradient(150deg,#2f4bff,#5b48ff);border-color:#2f4bff;box-shadow:0 10px 20px -12px rgba(47,75,255,.95)}
 .cal-cell.sel .cal-day{color:#fff}
-.cal-cell.has{background:#fff;border-color:#e4e9f9;box-shadow:var(--shadow-xs)}
+.cal-cell.has{background:linear-gradient(180deg,#f2f5ff,#fff 62%);border-color:#dbe2ff;box-shadow:var(--shadow-xs)}
+.cal-cell.has.today{background:linear-gradient(180deg,#e9eeff,#eff5ff 70%)}
 .cal-cell.has.sel{background:linear-gradient(150deg,#2f4bff,#5b48ff);border-color:#2f4bff}
 /* ---- 달력 칸 예약 요약 (2026-12-14 요청: 일반·체험단 각각 팀·인원) ----
    일반 예약 = 파란 줄 '2팀 16명' · 체험단 = 연두 줄 '1팀 2명'.
@@ -327,6 +328,12 @@ input,select,textarea{font:inherit;color:inherit}
 /* 선택된 날은 파란 채움을 유지하고 연두 테두리로 '체험단 있는 날'을 함께 보여 줍니다 */
 .cal-cell.has-ex.sel{background:linear-gradient(150deg,#2f4bff,#5b48ff);border-color:var(--lime-strong);
   box-shadow:0 0 0 2px rgba(132,204,22,.42),0 10px 20px -12px rgba(47,75,255,.95)}
+/* 대관이 있는 날 — 주황 그라데이션 (2026-12-15 요청: "대관도 마찬가지로 해줘").
+   같은 칸에 일반(파랑)·체험단(연두)이 겹치면 대관(주황) > 체험단(연두) > 일반(파랑) 순으로 보입니다. */
+.cal-cell.has-rental{border-color:#f3d59a;background:linear-gradient(180deg,#fff6e6,#fff 62%)}
+.cal-cell.has-rental.today{background:linear-gradient(180deg,#ffefd6,#eff5ff 72%)}
+.cal-cell.has-rental.sel{background:linear-gradient(150deg,#2f4bff,#5b48ff);border-color:#d97706;
+  box-shadow:0 0 0 2px rgba(245,158,11,.42),0 10px 20px -12px rgba(47,75,255,.95)}
 .cal-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;font-size:10px;color:var(--muted-2);margin-top:11px;
   padding-top:10px;border-top:1px dashed var(--line)}
 .cal-legend .lg-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:0 0 auto}
@@ -441,6 +448,13 @@ input,select,textarea{font:inherit;color:inherit}
 .group-tag{font-size:9.5px;font-weight:800;color:#8a5400;background:#fff8ea;border:1px solid #f3e0b8;
   padding:2px 6px;border-radius:5px;letter-spacing:.02em}
 /* 체험단 예약 — 카드 연두 포인트 + '체험단' 배지 (일반 예약 파란색과 구분) */
+/* 일반(예약자) 예약 — 카드도 파란 그라데이션 톤 (2026-12-15 요청: "예약자도 그라데이션 색에 맞게")
+   체험단(연두)·대관(주황)과 같은 방식(위쪽 옅은 색 → 흰색, 왼쪽 3px 포인트)으로 맞춥니다. */
+.card.is-gen{background:linear-gradient(180deg,#f2f5ff,#fff 46%);border-color:#dbe2ff}
+.card.is-gen:hover{border-color:#c3d0f7}
+.card.is-gen::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,#8ea6ff,var(--primary))}
+.card.is-gen.canceled::before{opacity:.35}
 .card.is-exp{background:linear-gradient(180deg,var(--lime-050),#fff 46%);border-color:var(--lime-line)}
 .card.is-exp:hover{border-color:#bfdd8a}
 .card.is-exp::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;
@@ -462,7 +476,7 @@ input,select,textarea{font:inherit;color:inherit}
   color:#3b1e00;font-size:10px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto;white-space:nowrap;
   box-shadow:0 3px 8px -6px rgba(180,83,9,.85)}
 .rental-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55}
-.card.is-rental{background:linear-gradient(180deg,#fffaf1,#fff 48%);border-color:#f3d59a}
+.card.is-rental{background:linear-gradient(180deg,#fff6e8,#fff 46%);border-color:#f3d59a}
 .card.is-rental:hover{border-color:#e7c17a}
 .card.is-rental::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;
   background:linear-gradient(180deg,#fbbf24,#d97706)}
@@ -833,7 +847,8 @@ body.public-mode .topbar .brand-text{display:none}
   background:var(--primary-050);border:1px solid var(--primary-100);padding:2px 9px;border-radius:999px;
   white-space:nowrap;font-variant-numeric:tabular-nums}
 .pub-slot .ps-party.group{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
-.pub-slot.is-rental{border-color:#f3d59a;background:linear-gradient(160deg,#fffaf1,#fff 62%)}
+.pub-slot.is-gen{border-color:#dbe2ff;background:linear-gradient(160deg,#f2f5ff,#fff 62%)}
+.pub-slot.is-rental{border-color:#f3d59a;background:linear-gradient(160deg,#fff6e8,#fff 62%)}
 .pub-slot.is-rental .ps-party{background:#fff3e0;border-color:#f2d3a0;color:#8a5400}
 .pub-empty b{font-size:12.5px}
 
@@ -870,10 +885,10 @@ body.public-mode .topbar .brand-text{display:none}
     </div>
 
     <h1 class="lock-title">직원용 예약 보드</h1>
-    <p class="lock-sub">매장 공용 <b>4자리 PIN</b>을 입력해 주세요.<br>보드를 열 때마다 PIN을 입력합니다.</p>
+    <p class="lock-sub">매장 공용 <b>6자리 PIN</b>을 입력해 주세요.<br>보드를 열 때마다 PIN을 입력합니다.</p>
 
     <div class="pin-dots" id="pin-dots" role="status" aria-live="polite" aria-label="PIN 입력 상태">
-      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
     </div>
     <p class="pin-error" id="pin-error" role="alert"></p>
 
@@ -1315,6 +1330,47 @@ body.public-mode .topbar .brand-text{display:none}
 
 </div>
 
+<!-- ============== 예약 취소·노쇼·삭제 확인용 6자리 비밀번호 (2026-12-15 요청) ==============
+     사용자 요청: "예약취소시에도 비밀번호 넣도록 해줘"
+     → 카드 상태를 취소·노쇼로 바꾸거나, 수정 모달에서 취소·노쇼로 저장하거나, 예약을 삭제할 때
+       이 작은 키패드가 한 번 더 뜨고, 매장 비밀번호 6자리가 맞아야만 실행됩니다.
+       틀리면 흔들림 + 오류 문구를 보이고 기존 상태를 그대로 둡니다. -->
+<div class="modal" id="pin-modal" hidden>
+  <div class="modal-backdrop" data-close="pin-modal"></div>
+  <div class="sheet pin-sheet" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="sheet-head">
+      <h3 id="pin-modal-title">비밀번호 확인</h3>
+      <button type="button" class="icon-btn sm" data-close="pin-modal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <p class="pin-confirm-msg" id="pin-confirm-msg">예약을 취소하려면 매장 비밀번호 6자리를 입력해 주세요.</p>
+      <div class="pin-dots sm" id="pin-confirm-dots" role="status" aria-live="polite" aria-label="비밀번호 입력 상태">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <p class="pin-error" id="pin-confirm-error" role="alert"></p>
+      <div class="keypad compact" id="pin-confirm-keypad">
+        <button type="button" class="key" data-key="1">1</button>
+        <button type="button" class="key" data-key="2">2</button>
+        <button type="button" class="key" data-key="3">3</button>
+        <button type="button" class="key" data-key="4">4</button>
+        <button type="button" class="key" data-key="5">5</button>
+        <button type="button" class="key" data-key="6">6</button>
+        <button type="button" class="key" data-key="7">7</button>
+        <button type="button" class="key" data-key="8">8</button>
+        <button type="button" class="key" data-key="9">9</button>
+        <button type="button" class="key key-ghost" data-key="clear" aria-label="입력 지우기">지움</button>
+        <button type="button" class="key" data-key="0">0</button>
+        <button type="button" class="key key-ghost" data-key="back" aria-label="한 자리 지우기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-6 7 6 7h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m15 9-4 6M11 9l4 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ------------------------- 구글 시트 연동 설정 ------------------------- -->
 <div class="modal" id="sync-modal" hidden>
   <div class="modal-backdrop" data-close="sync-modal"></div>
@@ -1351,7 +1407,7 @@ body.public-mode .topbar .brand-text{display:none}
       </label>
       <label class="field">
         <span>연동 PIN <i>(비우면 보드 PIN)</i></span>
-        <input type="text" id="sync-pin" inputmode="numeric" maxlength="4" placeholder="보드 PIN 사용" autocomplete="off">
+        <input type="text" id="sync-pin" inputmode="numeric" maxlength="6" placeholder="보드 PIN 사용" autocomplete="off">
       </label>
       <p class="form-error" id="sync-error" role="alert"></p>
       <p class="sync-test" id="sync-test-result" hidden></p>
@@ -1372,11 +1428,11 @@ window.WZ_CONFIG = {"store": "와그자그 교동점", "groupMin": 8, "sheetUrl"
 
 </script>
 <script>
-window.WZ_CODE = "/**\n * ════════════════════════════════════════════════════════════════════\n *  와그자그 교동점 · 예약 대장 연동 API   (Code.gs)\n * ════════════════════════════════════════════════════════════════════\n *  직원용 예약 보드(https://hya910819.github.io/growthkorea/wagzag-booking/)가\n *  이 웹앱으로 예약을 읽고(list) 쓰고(add / update / status / delete) 있습니다.\n *\n *  ▣ 설치 3단계  (자세한 안내: apps-script/README.md)\n *   1) 구글 시트 → 확장 프로그램 → Apps Script → 편집기의 기본 코드를 모두 지우고\n *      이 파일 내용 전체를 붙여넣기 → 💾 저장\n *   2) 배포 → 새 배포 → 유형 '웹 앱'\n *        · 다음 사용자로 실행 : 나\n *        · 액세스 권한       : 모든 사용자\n *      → 배포 → 권한 승인 → 웹앱 URL( .../exec ) 복사\n *   3) 예약 보드 상단 '로컬 모드' 배지 → '연동 설정' → URL 붙여넣기 → 연결 테스트 → 저장\n *\n *  ▣ PIN\n *   아래 DEFAULT_PIN 에 매장 공용 4자리를 넣습니다(보드의 '연동 설정 → 코드 복사'로\n *   넣으면 자동으로 채워집니다). 다른 값으로 쓰려면 Apps Script → ⚙ 프로젝트 설정 →\n *   스크립트 속성 → PIN = 새 4자리  (스크립트 속성이 DEFAULT_PIN 보다 우선합니다)\n *\n *  ▣ 시트\n *   '예약내역' 탭을 읽고 씁니다. 없으면 만들고 머리글을 넣습니다.\n *   머리글: 예약ID | 예약일 | 시간 | 요일 | 예약자 | 인원 | 연락처 | 상태 | 등록일 | 비고 | 구분 | 제공내역 | 대관\n *   - '구분' 열(K)은 2026-12-14 추가: '일반' / '체험단'. 없던 시트에는 머리글만 덧붙이고,\n *     값이 빈 예전 행은 모두 '일반'으로 읽습니다(기존 열 순서·자료는 그대로).\n *   - '제공내역' 열(L)은 2026-12-14 추가: 체험단 제공 내역(예: '4만원 이용권(주류포함)').\n *     없던 시트에는 머리글만 덧붙이고, 값이 빈 예전 행은 빈 칸으로 둡니다.\n *     (같은 날 이 열에 남아 있던 '등록자' 값은 2026-12-14 폐지 — 이용권이 아닌 값은 빈 칸으로 읽습니다.)\n *   - '대관' 열(M)은 2026-12-15 추가: 일반 예약 중 전체·부분 대관이면 '대관', 아니면 빈 칸.\n *     없던 시트에는 머리글만 덧붙이고, 값이 빈 예전 행은 '대관 아님'으로 읽습니다.\n *     (체험단은 대관으로 저장하지 않습니다 — 보드에서도 체험단에는 대관 표시가 없습니다.)\n *   - 시트에서 만든 프로젝트(확장 프로그램 → Apps Script)면 그 시트를 씁니다.\n *   - script.google.com 에서 새로 만든 독립 프로젝트여도 아래 DEFAULT_SHEET_ID 로 같은 시트를 엽니다.\n *   - 다른 시트를 쓰려면 스크립트 속성 SHEET_ID / SHEET_NAME 을 지정하세요.\n *\n *  ▣ 시간 (2026-12-14 수정)\n *   시트에 '19:00' 을 그냥 쓰면 시트가 시간 값(0.7916…)으로 바꿔 저장하고, 다시 읽을 때\n *   1899-12-30 을 기준으로 한 Date 가 되어 시간대를 태우면 19:00 → 03:27 처럼 새벽으로\n *   어긋납니다(서울 1908년 이전 LMT +8:27:52). 그래서\n *     · 쓸 때 : '시간' 열을 텍스트 서식('@')으로 잡고 글자 그대로 저장\n *     · 읽을 때: 시트가 보여 주는 글자(getDisplayValues)를 먼저 읽고,\n *                날짜 객체는 시간대 변환 없이 UTC 자리(=시트에 적힌 시각)를 그대로 사용\n *   로 처리합니다. 시간대 설정과 무관하게 항상 적힌 시각 그대로 나옵니다.\n *\n *  ▣ 보기 전용(비밀번호 없이) 현황 — 2026-12-15 추가\n *   손님에게 주는 링크(?view=public)는 action=publicList 를 **PIN 없이** 부릅니다.\n *   이 응답에는 날짜·시간·인원·상태·구분·대관 여부와 **가린 이름·연락처**(이** / 010-****-****)만 담기고,\n *   비고·제공내역·예약ID 는 서버에서부터 내려보내지 않습니다. 취소·노쇠는 빠집니다.\n *   나머지 action(list/add/update/status/delete/ping)은 그대로 PIN 이 있어야 동작합니다.\n *   → 이 버전을 배포하지 않으면(구버전 웹앱) 보기 전용 화면은 배포본에 넣어 둔 기준 자료로 보이고,\n *     실시간(4초) 반영은 새 버전을 배포한 뒤에 켜집니다.\n *\n *  ▣ 응답\n *   JSON. 성공 { ok:true, ... } / 실패 { ok:false, error:'unauthorized' 등, message:'...' }\n * ════════════════════════════════════════════════════════════════════\n */\n\nvar DEFAULT_PIN = '';   // ← 매장 공용 4자리 PIN. 비워 두면 스크립트 속성 PIN 을 씁니다.\nvar DEFAULT_SHEET_ID = '1Chr5PJOeyTNrElEhl3wHCKer6TO6RuuAJVPt2ty55Fs';   // 와그자그 교동점 예약 통합 관리 대장\nvar DEFAULT_SHEET_NAME = '예약내역';\nvar HEADERS = ['예약ID', '예약일', '시간', '요일', '예약자', '인원', '연락처', '상태', '등록일', '비고', '구분', '제공내역', '대관'];\nvar STATUSES = ['예약확정', '방문완료', '취소', '노쇼'];\nvar TYPES = ['일반', '체험단'];\nvar BENEFITS = ['3만원 이용권(주류포함)', '4만원 이용권(주류포함)', '5만원 이용권(주류포함)', '6만원 이용권(주류포함)'];\nvar RENTAL_MARK = '대관';   // '대관' 열에 적히는 값 (아니면 빈 칸)\nvar FEATURES = ['type', 'benefit', 'rental', 'public'];   // 보드가 '구분'·'제공내역'·'대관' 열과 'publicList'(보기 전용) 지원을 판단하는 표시\nvar WD = ['일', '월', '화', '수', '목', '금', '토'];\nvar KST = 'Asia/Seoul';\n\n/* ───────────────────────────── 진입점 ───────────────────────────── */\n\nfunction doGet(e) {\n  var out = handleRequest_(e, true);\n  // JSONP: 브라우저가 POST 응답을 CORS 로 막을 때 보드가 <script> 로 읽어 갈 수 있게 합니다.\n  var cb = e && e.parameter ? String(e.parameter.callback || '') : '';\n  if (/^[A-Za-z_$][\\w$.]{0,64}$/.test(cb)) {\n    return ContentService.createTextOutput(cb + '(' + JSON.stringify(out) + ')')\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return respond_(out);\n}\n\nfunction doPost(e) {\n  return respond_(handleRequest_(e, false));\n}\n\n/**\n * GET(주소창·연결 확인용) 과 POST(보드의 fetch) 를 같은 규칙으로 처리합니다.\n * 보드는 CORS preflight 가 없는 단순 요청(text/plain)으로 POST 합니다.\n */\nfunction handleRequest_(e, isGet) {\n  var req = {};\n  var k;\n  if (e && e.parameter) {\n    for (k in e.parameter) req[k] = e.parameter[k];\n  }\n  if (!isGet && e && e.postData && e.postData.contents) {\n    var body = null;\n    try {\n      body = JSON.parse(e.postData.contents);\n    } catch (err) {\n      body = null;\n    }\n    if (body && typeof body === 'object') {\n      for (k in body) req[k] = body[k];\n    }\n  }\n\n  if (!pin_()) {\n    return { ok: false, error: 'not_configured', message: '웹앱에 PIN 이 설정되지 않았습니다. Code.gs 맨 위 DEFAULT_PIN 에 매장 4자리를 넣고 다시 배포해 주세요.' };\n  }\n\n  var action = String(req.action || 'list');\n\n  /* ── 보기 전용(비밀번호 없이) 예약 현황 — 2026-12-15 추가\n     손님에게 주는 링크(?view=public)가 PIN 없이 부르는 유일한 action 입니다.\n     이름·연락처는 **서버에서 가려서** 내려보내고(이** / 010-****-****), 비고·제공내역·예약ID 는\n     아예 담지 않습니다 — 네트워크 응답을 열어도 실제 이름·전체 번호가 나오지 않습니다.\n     취소·노쇼는 현황에서 뺍니다. 다른 action 은 지금처럼 PIN 이 필요합니다. */\n  if (action === 'publicList') {\n    try {\n      return publicListAction_();\n    } catch (err) {\n      return { ok: false, error: 'server_error', message: String((err && err.message) || err) };\n    }\n  }\n\n  if (!samePin_(req.pin)) {\n    return { ok: false, error: 'unauthorized', message: 'PIN이 맞지 않습니다.' };\n  }\n\n  try {\n    if (action === 'list') return listAction_();\n    if (action === 'add') return addAction_(itemFrom_(req));\n    if (action === 'update') return updateAction_(itemFrom_(req));\n    if (action === 'status') return statusAction_(req.id || (req.item && req.item.id), req.status || (req.item && req.item.status));\n    if (action === 'delete') return deleteAction_(req.id || (req.item && req.item.id));\n    if (action === 'ping') return { ok: true, action: 'ping', sheet: sheet_().getName(), features: FEATURES, serverTime: nowIso_() };\n    return { ok: false, error: 'unknown_action', message: '지원하지 않는 action 입니다: ' + action };\n  } catch (err) {\n    return { ok: false, error: 'server_error', message: String((err && err.message) || err) };\n  }\n}\n\n/**\n * 예약 한 건의 필드를 꺼냅니다.\n *  - POST: body.item 이 객체\n *  - JSONP(GET): item 이 JSON 문자열\n *  - 예외적으로 필드가 최상위에 바로 온 경우도 받아 줍니다.\n */\nfunction itemFrom_(req) {\n  var it = req.item;\n  if (it) {\n    if (typeof it === 'string') {\n      try { return JSON.parse(it); } catch (err) { return null; }\n    }\n    return it;\n  }\n  var keys = ['id', 'date', 'time', 'name', 'party', 'phone', 'status', 'memo', 'createdAt', 'type', 'benefit', 'rental'];   // 'type' = 구분(일반/체험단) · 'benefit' = 제공내역(체험단 이용권) · 'rental' = 대관('대관'/빈 값)\n  var flat = {};\n  var any = false;\n  for (var i = 0; i < keys.length; i++) {\n    if (req[keys[i]] !== undefined && req[keys[i]] !== '') {\n      flat[keys[i]] = req[keys[i]];\n      any = true;\n    }\n  }\n  return any ? flat : null;\n}\n\n/* ───────────────────────────── 액션 ───────────────────────────── */\n\nfunction listAction_() {\n  var sh = sheet_();\n  var items = readItems_(sh);\n  return {\n    ok: true,\n    action: 'list',\n    sheet: sh.getName(),\n    features: FEATURES,\n    count: items.length,\n    items: items.map(function (it) { return publicItem_(it); }),\n    serverTime: nowIso_()\n  };\n}\n\nfunction addAction_(item) {\n  if (!item) throw new Error('예약 내용이 없습니다.');\n\n  var date = ymd_(item.date);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new Error('예약일 형식이 올바르지 않습니다: ' + item.date);\n  var name = str_(item.name);\n  if (!name) throw new Error('예약자 이름이 없습니다.');\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n\n    var id = validId_(item.id);\n    if (!id || items.some(function (x) { return x.id === id; })) id = nextId_(items);\n\n    var rec = {\n      id: id,\n      date: date,\n      time: hm_(item.time),\n      weekday: weekdayOf_(date),\n      name: name,\n      party: num_(item.party) || 1,\n      phone: str_(item.phone),\n      status: STATUSES.indexOf(str_(item.status)) >= 0 ? str_(item.status) : '예약확정',\n      createdAt: ymd_(item.createdAt) || today_(),\n      memo: str_(item.memo),\n      type: typeOf_(item.type),\n      benefit: benefitOf_(item.benefit),\n      rental: rentalOf_(item.rental, item.type)\n    };\n\n    var row = sh.getLastRow() + 1;\n    writeRow_(sh, row, rec);\n\n    return { ok: true, action: 'add', item: publicItem_(rec), count: items.length + 1, serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction updateAction_(patch) {\n  if (!patch) throw new Error('수정할 예약 내용이 없습니다.');\n  var id = validId_(patch.id);\n  if (!id) throw new Error('예약ID가 없습니다.');\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n    var found = null;\n    for (var i = 0; i < items.length; i++) {\n      if (items[i].id === id) { found = items[i]; break; }\n    }\n    if (!found) return { ok: false, error: 'not_found', message: '예약ID를 찾지 못했습니다: ' + id };\n\n    var date = ymd_(patch.date) || found.date;\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new Error('예약일 형식이 올바르지 않습니다: ' + patch.date);\n\n    var rec = {\n      id: found.id,\n      date: date,\n      time: hm_(patch.time || found.time),\n      weekday: weekdayOf_(date),\n      name: str_(patch.name) || found.name,\n      party: num_(patch.party) || found.party,\n      phone: patch.phone === undefined ? found.phone : str_(patch.phone),\n      status: STATUSES.indexOf(str_(patch.status)) >= 0 ? str_(patch.status) : found.status,\n      createdAt: found.createdAt || today_(),\n      memo: patch.memo === undefined ? found.memo : str_(patch.memo),\n      type: patch.type === undefined ? found.type : typeOf_(patch.type),\n      benefit: patch.benefit === undefined ? found.benefit : benefitOf_(patch.benefit),\n      rental: patch.rental === undefined ? found.rental : rentalOf_(patch.rental, patch.type === undefined ? found.type : patch.type)\n    };\n\n    writeRow_(sh, found.row, rec);\n    return { ok: true, action: 'update', item: publicItem_(rec), serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction statusAction_(id, status) {\n  var key = validId_(id);\n  var next = str_(status);\n  if (!key) throw new Error('예약ID가 없습니다.');\n  if (STATUSES.indexOf(next) < 0) throw new Error('상태는 ' + STATUSES.join(' / ') + ' 중 하나여야 합니다: ' + status);\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n    var found = null;\n    for (var i = 0; i < items.length; i++) {\n      if (items[i].id === key) { found = items[i]; break; }\n    }\n    if (!found) return { ok: false, error: 'not_found', message: '예약ID를 찾지 못했습니다: ' + key };\n\n    // 상태 열(H = 8번째)만 빠르게 바꿉니다.\n    sh.getRange(found.row, 8).setValues([[next]]);\n    found.status = next;\n    return { ok: true, action: 'status', item: publicItem_(found), serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction deleteAction_(id) {\n  var key = validId_(id);\n  if (!key) throw new Error('예약ID가 없습니다.');\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n    var found = null;\n    for (var i = 0; i < items.length; i++) {\n      if (items[i].id === key) { found = items[i]; break; }\n    }\n    if (!found) return { ok: false, error: 'not_found', message: '예약ID를 찾지 못했습니다: ' + key };\n    sh.deleteRow(found.row);\n    return { ok: true, action: 'delete', id: key, count: items.length - 1, serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/* ─────────────────────────── 시트 읽기·쓰기 ─────────────────────────── */\n\nfunction sheet_() {\n  var props = PropertiesService.getScriptProperties();\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) {\n    var id = props.getProperty('SHEET_ID') || DEFAULT_SHEET_ID;\n    if (id) {\n      try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; }\n    }\n  }\n  if (!ss) throw new Error('스프레드시트를 찾지 못했습니다. 시트의 [확장 프로그램 → Apps Script]에서 만든 프로젝트인지, 또는 스크립트 속성 SHEET_ID 가 맞는지 확인해 주세요.');\n\n  var name = props.getProperty('SHEET_NAME') || DEFAULT_SHEET_NAME;\n  var sh = ss.getSheetByName(name);\n  if (!sh) sh = ss.insertSheet(name);\n  ensureHeader_(sh);\n  return sh;\n}\n\nfunction ensureHeader_(sh) {\n  var width = HEADERS.length;\n  var first = sh.getRange(1, 1, 1, width).getValues()[0];\n  var empty = first.join('') === '';\n  if (empty) {\n    var head = sh.getRange(1, 1, 1, width);\n    head.setValues([HEADERS]);\n    head.setFontWeight('bold');\n    head.setBackground('#eef1ff');\n    sh.setFrozenRows(1);\n    return;\n  }\n  // 예전 머리글(구분·제공내역·대관 열 없음)이면 마지막으로 채워진 열 뒤에 비어 있는 머리글만 덧붙입니다\n  // — 기존 열 순서·값은 건드리지 않습니다.\n  var lastFilled = -1;\n  for (var i = 0; i < width; i++) {\n    if (str_(first[i])) lastFilled = i;\n  }\n  if (lastFilled < 0) return;\n  for (var j = lastFilled + 1; j < width; j++) {\n    if (!str_(HEADERS[j])) continue;\n    var cell = sh.getRange(1, j + 1);\n    cell.setValues([[HEADERS[j]]]);\n    cell.setFontWeight('bold');\n    cell.setBackground('#eef1ff');\n  }\n  renameLastHeader_(sh, first, lastFilled);\n}\n\n/**\n * 마지막 열 이름이 바뀐 경우(2026-12-14: L열 '등록자' → '제공내역') 이름만 고칩니다.\n * 마지막으로 값이 있던 열(lastFilled, 0부터)의 앞 머리글들이 이 보드의 머리글과 같을 때만\n * 손대므로, 다른 열·자료는 건드리지 않습니다. (2026-12-15: M열 '대관'을 덧붙인 뒤에도\n * L열 이름 교체가 계속 동작하도록 마지막 열 기준을 새 머리글 길이가 아닌 '차 있는 마지막 열'로 바꿈)\n */\nfunction renameLastHeader_(sh, first, lastFilled) {\n  if (lastFilled === undefined || lastFilled < 0) return;\n  var have = str_(first[lastFilled]);\n  var want = HEADERS[lastFilled] || '';\n  if (!have || !want || have === want) return;\n  for (var k = 0; k < lastFilled; k++) {\n    if (str_(first[k]) !== HEADERS[k]) return;\n  }\n  var cell = sh.getRange(1, lastFilled + 1);\n  cell.setValues([[want]]);\n  cell.setFontWeight('bold');\n  cell.setBackground('#eef1ff');\n}\n\nfunction readItems_(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  var range = sh.getRange(2, 1, last - 1, HEADERS.length);\n  var values = range.getValues();\n  // 시트가 실제로 보여 주는 글자. 시간·날짜를 시간대 변환 없이 그대로 읽기 위해 함께 가져옵니다.\n  var shown = [];\n  try { shown = range.getDisplayValues(); } catch (err) { shown = []; }\n  var out = [];\n  for (var i = 0; i < values.length; i++) {\n    var r = values[i];\n    var d = shown[i] || [];\n    var id = str_(r[0]);\n    var name = str_(r[4]);\n    if (!id && !name) continue;                     // 빈 줄은 건너뜁니다\n    var date = ymdCell_(r[1], d[1]);\n    out.push({\n      id: id || ('B-' + pad_(i + 1, 3)),\n      date: date,\n      time: hmCell_(r[2], d[2]),\n      weekday: str_(r[3]) || weekdayOf_(date),\n      name: name,\n      party: num_(r[5]) || 1,\n      phone: str_(r[6]),\n      status: STATUSES.indexOf(str_(r[7])) >= 0 ? str_(r[7]) : '예약확정',\n      createdAt: ymdCell_(r[8], d[8]),\n      memo: str_(r[9]),\n      type: typeOf_(r[10]),        // 빈 값(예전 행)은 '일반'\n      benefit: benefitOf_(r[11]),  // 빈 값(제공내역 열 이전 행)은 빈 칸\n      rental: rentalOf_(r[12], r[10]),   // 빈 값(대관 열 이전 행)은 '대관 아님'\n      row: i + 2\n    });\n  }\n  return out;\n}\n\n/**\n * 한 행을 씁니다.\n *  - 예약ID·연락처: 앞자리 0 이 사라지지 않도록 텍스트 서식\n *  - 시간: '19:00' 이 시간 값(0.7916…)으로 바뀌면 읽을 때 새벽 시각으로 어긋나므로 텍스트 서식으로 저장\n */\nfunction writeRow_(sh, row, rec) {\n  sh.getRange(row, 1).setNumberFormat('@');\n  sh.getRange(row, 3).setNumberFormat('@');\n  sh.getRange(row, 7).setNumberFormat('@');\n  sh.getRange(row, 11).setNumberFormat('@');     // 구분(일반/체험단) 글자 그대로\n  sh.getRange(row, 12).setNumberFormat('@');     // 제공내역(이용권) 글자 그대로\n  sh.getRange(row, 13).setNumberFormat('@');     // 대관('대관'/빈 값) 글자 그대로\n  sh.getRange(row, 1, 1, HEADERS.length).setValues([[\n    rec.id, rec.date, rec.time, rec.weekday, rec.name, rec.party, rec.phone, rec.status, rec.createdAt, rec.memo,\n    rec.type, rec.benefit, rec.rental\n  ]]);\n}\n\nfunction publicItem_(it) {\n  return {\n    id: it.id, date: it.date, time: it.time, weekday: it.weekday, name: it.name, party: it.party,\n    phone: it.phone, status: it.status, createdAt: it.createdAt, memo: it.memo, type: it.type || '일반',\n    benefit: it.benefit || '', rental: it.rental || ''\n  };\n}\n\n/* ──────────────── 보기 전용(공개) 현황 — 2026-12-15 ──────────────── */\n\n/** 손님용 현황. 취소·노쇼는 빼고, 이름·연락처는 가려서 내려보냅니다. 비고·제공내역·예약ID 없음. */\nfunction publicListAction_() {\n  var sh = sheet_();\n  var items = readItems_(sh).filter(function (it) {\n    return it.status !== '취소' && it.status !== '노쇼';\n  });\n  return {\n    ok: true,\n    action: 'publicList',\n    sheet: sh.getName(),\n    features: FEATURES,\n    count: items.length,\n    generatedAt: nowIso_(),\n    items: items.map(function (it) { return publicSafeItem_(it); })\n  };\n}\n\n/** 공개해도 되는 필드만 — 이름·연락처는 가린 값만 담깁니다. */\nfunction publicSafeItem_(it) {\n  return {\n    date: it.date,\n    time: it.time,\n    party: it.party,\n    status: it.status,\n    type: it.type || '일반',\n    rental: it.rental || '',\n    name: maskName_(it.name),\n    phone: maskPhone_(it.phone)\n  };\n}\n\n/** '이창희' → '이**' · '김수' → '김*' · 한 글자 → '*' (첫 글자만 남기고 나머지는 *) */\nfunction maskName_(v) {\n  var s = str_(v).replace(/\\s+/g, '');   // 공백은 글자로 세지 않습니다 ('이 창희' → '이**')\n  if (!s) return '';\n  var chars = Array.from ? Array.from(s) : s.split('');\n  if (chars.length <= 1) return '*';\n  var out = chars[0];\n  for (var i = 1; i < chars.length; i++) out += '*';\n  return out;\n}\n\n/** '010-1234-5678' → '010-****-****' (앞 3자리만 남김) · 번호가 없으면 빈 칸 */\nfunction maskPhone_(v) {\n  var d = String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, '');\n  if (!d) return '';\n  return d.slice(0, 3) + '-****-****';\n}\n\n/**\n * '대관' 값 정리 — '대관' 이면 '대관', 나머지(빈 값·예전 행·체험단)는 빈 칸.\n * 보드가 true/false 로 보내도 받아 줍니다.\n */\nfunction rentalOf_(v, type) {\n  if (type !== undefined && typeOf_(type) === '체험단') return '';   // 체험단은 대관 아님\n  if (v === true) return RENTAL_MARK;\n  var s = str_(v).replace(/\\s+/g, '').toLowerCase();\n  if (!s) return '';\n  if (s === '대관' || s === 'y' || s === 'yes' || s === 'o' || s === '1' || s === 'true') return RENTAL_MARK;\n  return '';\n}\n\n/** '제공내역' 값 정리 — 체험단 이용권 4종만 남기고 나머지(빈 값·옛 등록자 값)는 빈 칸 */\nfunction benefitOf_(v) {\n  var s = str_(v);\n  if (!s) return '';\n  if (BENEFITS.indexOf(s) >= 0) return s;\n  var m = s.replace(/\\s+/g, '').match(/^([3-6])만원/);\n  if (!m) return '';\n  for (var i = 0; i < BENEFITS.length; i++) {\n    if (BENEFITS[i].indexOf(m[1] + '만원') === 0) return BENEFITS[i];\n  }\n  return '';\n}\n\n/** '구분' 값 정리 — 비어 있거나 모르는 값은 '일반' (예전 행·구보드 호환) */\nfunction typeOf_(v) {\n  var s = str_(v);\n  if (!s) return '일반';\n  if (s === '체험단' || s === '체험' || s.toLowerCase() === 'exp' || s.toLowerCase() === 'experience') return '체험단';\n  return '일반';\n}\n\n/* ───────────────────────────── 값 정리 ───────────────────────────── */\n\nfunction str_(v) {\n  if (v === null || v === undefined) return '';\n  return String(v).replace(/\\u00a0/g, ' ').trim();\n}\n\nfunction num_(v) {\n  var n = Number(String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, ''));\n  return isNaN(n) ? 0 : n;\n}\n\nfunction pad_(n, len) {\n  var s = String(n);\n  while (s.length < len) s = '0' + s;\n  return s;\n}\n\nfunction isDate_(v) {\n  return Object.prototype.toString.call(v) === '[object Date]';\n}\n\n/**\n * 시트 셀 값을 'YYYY-MM-DD' 로. 날짜 서식이든 글자든 모두 받습니다.\n *  - 시간대 변환을 하지 않습니다. 시트는 '벽시계 값'을 저장하므로 UTC 자리를 그대로 읽으면\n *    스프레드시트·스크립트 시간대가 무엇이든 적힌 날짜가 그대로 나옵니다.\n */\nfunction ymd_(v) {\n  if (v === null || v === undefined || v === '') return '';\n  if (isDate_(v)) {\n    var y = v.getUTCFullYear();\n    if (y < 1901) return '';                 // 1899-12-30 기준 = '시간만' 있는 셀\n    return y + '-' + pad_(v.getUTCMonth() + 1, 2) + '-' + pad_(v.getUTCDate(), 2);\n  }\n  if (typeof v === 'number' && isFinite(v) && v > 0) {\n    var sd = serialDate_(v);\n    return sd.getUTCFullYear() + '-' + pad_(sd.getUTCMonth() + 1, 2) + '-' + pad_(sd.getUTCDate(), 2);\n  }\n  var m = String(v).match(/(\\d{4})\\s*[-.\\/년]\\s*(\\d{1,2})\\s*[-.\\/월]\\s*(\\d{1,2})/);\n  if (!m) return str_(v).slice(0, 10);\n  return m[1] + '-' + pad_(m[2], 2) + '-' + pad_(m[3], 2);\n}\n\n/**\n * 시트 셀 값을 'HH:mm' 로.\n *  - 글자('19:00' · '오후 7시' · '7:00 PM')는 그대로 읽습니다.\n *  - 날짜 객체(시간 셀은 1899-12-30 기준)는 시간대를 태우지 않고 UTC 자리를 씁니다.\n *    (서울 시간대로 포맷하면 1908년 이전 LMT +8:27:52 가 더해져 19:00 → 03:27 이 됩니다.)\n */\nfunction hm_(v) {\n  if (v === null || v === undefined || v === '') return '19:00';\n  if (isDate_(v)) return pad_(v.getUTCHours(), 2) + ':' + pad_(v.getUTCMinutes(), 2);\n  if (typeof v === 'number' && isFinite(v)) {\n    var frac = v - Math.floor(v);\n    if (frac < 0) frac += 1;\n    var mins = Math.round(frac * 1440) % 1440;\n    return pad_(Math.floor(mins / 60), 2) + ':' + pad_(mins % 60, 2);\n  }\n  var t = parseTimeText_(v);\n  if (t) return t;\n  return str_(v) || '19:00';\n}\n\n/** 셀 값 + 시트가 보여 주는 글자 → 'YYYY-MM-DD'. 보여 주는 글자를 먼저 믿습니다. */\nfunction ymdCell_(v, shown) {\n  var text = ymd_(shown);\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) return text;\n  return ymd_(v);\n}\n\n/** 셀 값 + 시트가 보여 주는 글자 → 'HH:mm'. 보여 주는 글자를 먼저 믿습니다. */\nfunction hmCell_(v, shown) {\n  var text = parseTimeText_(shown);\n  if (text) return text;\n  return hm_(v);\n}\n\n/** '19:00' · '19시 30분' · '오후 7:00' · '7:00 pm' · '19:00:00' → 'HH:mm'. 못 읽으면 ''. */\nfunction parseTimeText_(v) {\n  var s = str_(v).replace(/\\u00a0/g, ' ');\n  if (!s) return '';\n  if (/^\\s*\\d{4}\\s*[-.\\/년]/.test(s)) return '';    // 날짜가 들어간 칸('2026. 12. 21.')은 시간이 아님\n  var mer = '';\n  var pre = s.match(/^\\s*(오전|오후|새벽|아침|점심|저녁|밤|am|pm|a\\.m\\.|p\\.m\\.)\\s*/i);\n  if (pre) {\n    var k = pre[1].toLowerCase();\n    mer = (k === '오전' || k === '새벽' || k === '아침' || k.charAt(0) === 'a') ? 'am' : 'pm';\n    s = s.slice(pre[0].length);\n  }\n  var suf = s.match(/\\s*(am|pm|a\\.m\\.|p\\.m\\.)\\s*$/i);\n  if (suf) {\n    mer = suf[1].charAt(0).toLowerCase() === 'a' ? 'am' : 'pm';\n    s = s.slice(0, suf.index);\n  }\n  var m = s.match(/(\\d{1,2})\\s*[:시.]\\s*(\\d{0,2})/);\n  if (!m) {\n    m = s.match(/(\\d{1,2})\\s*시/);               // '오후 7시' 처럼 분이 없는 경우\n    if (!m) return '';\n    m = [m[0], m[1], ''];\n  }\n  var h = Number(m[1]);\n  var mi = m[2] ? Number(m[2]) : 0;\n  if (isNaN(h) || isNaN(mi)) return '';\n  if (mer) {\n    if (h < 1 || h > 12) return '';\n    if (mer === 'pm' && h < 12) h += 12;\n    if (mer === 'am' && h === 12) h = 0;\n  }\n  if (h < 0 || h > 23 || mi < 0 || mi > 59) return '';\n  return pad_(h, 2) + ':' + pad_(mi, 2);\n}\n\n/** 시트 일련번호(1899-12-30 = 0) → Date. 시간대 없는 값으로 다룹니다. */\nfunction serialDate_(n) {\n  return new Date(Math.round((n - 25569) * 86400000));   // 25569 = 1970-01-01 의 일련번호\n}\n\nfunction weekdayOf_(dateStr) {\n  var m = String(dateStr || '').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n  if (!m) return '';\n  var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));\n  return WD[d.getUTCDay()];\n}\n\nfunction validId_(v) {\n  var s = str_(v).toUpperCase();\n  return /^B-\\d{1,4}$/.test(s) ? s : '';\n}\n\nfunction nextId_(items) {\n  var max = 0;\n  for (var i = 0; i < items.length; i++) {\n    var m = String(items[i].id).match(/^B-(\\d+)$/);\n    if (m) max = Math.max(max, Number(m[1]));\n  }\n  return 'B-' + pad_(max + 1, 3);\n}\n\nfunction today_() {\n  return Utilities.formatDate(new Date(), KST, 'yyyy-MM-dd');\n}\n\nfunction nowIso_() {\n  return new Date().toISOString();\n}\n\n/* ───────────────────────────── PIN · 응답 ───────────────────────────── */\n\nfunction pin_() {\n  var props = PropertiesService.getScriptProperties();\n  var p = props.getProperty('PIN');\n  if (p && String(p).trim()) return String(p).trim();\n  return String(DEFAULT_PIN || '').trim();\n}\n\nfunction samePin_(given) {\n  var a = String(given === null || given === undefined ? '' : given).trim();\n  var b = pin_();\n  if (!b) return false;\n  if (a.length !== b.length) return false;\n  var diff = 0;\n  for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\n\nfunction respond_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+window.WZ_CODE = "/**\n * ════════════════════════════════════════════════════════════════════\n *  와그자그 교동점 · 예약 대장 연동 API   (Code.gs)\n * ════════════════════════════════════════════════════════════════════\n *  직원용 예약 보드(https://hya910819.github.io/growthkorea/wagzag-booking/)가\n *  이 웹앱으로 예약을 읽고(list) 쓰고(add / update / status / delete) 있습니다.\n *\n *  ▣ 설치 3단계  (자세한 안내: apps-script/README.md)\n *   1) 구글 시트 → 확장 프로그램 → Apps Script → 편집기의 기본 코드를 모두 지우고\n *      이 파일 내용 전체를 붙여넣기 → 💾 저장\n *   2) 배포 → 새 배포 → 유형 '웹 앱'\n *        · 다음 사용자로 실행 : 나\n *        · 액세스 권한       : 모든 사용자\n *      → 배포 → 권한 승인 → 웹앱 URL( .../exec ) 복사\n *   3) 예약 보드 상단 '로컬 모드' 배지 → '연동 설정' → URL 붙여넣기 → 연결 테스트 → 저장\n *\n *  ▣ PIN\n *   아래 DEFAULT_PIN 에 매장 공용 6자리를 넣습니다(보드의 '연동 설정 → 코드 복사'로\n *   넣으면 자동으로 채워집니다). 다른 값으로 쓰려면 Apps Script → ⚙ 프로젝트 설정 →\n *   스크립트 속성 → PIN = 새 6자리  (스크립트 속성이 DEFAULT_PIN 보다 우선합니다)\n *\n *  ▣ 시트\n *   '예약내역' 탭을 읽고 씁니다. 없으면 만들고 머리글을 넣습니다.\n *   머리글: 예약ID | 예약일 | 시간 | 요일 | 예약자 | 인원 | 연락처 | 상태 | 등록일 | 비고 | 구분 | 제공내역 | 대관\n *   - '구분' 열(K)은 2026-12-14 추가: '일반' / '체험단'. 없던 시트에는 머리글만 덧붙이고,\n *     값이 빈 예전 행은 모두 '일반'으로 읽습니다(기존 열 순서·자료는 그대로).\n *   - '제공내역' 열(L)은 2026-12-14 추가: 체험단 제공 내역(예: '4만원 이용권(주류포함)').\n *     없던 시트에는 머리글만 덧붙이고, 값이 빈 예전 행은 빈 칸으로 둡니다.\n *     (같은 날 이 열에 남아 있던 '등록자' 값은 2026-12-14 폐지 — 이용권이 아닌 값은 빈 칸으로 읽습니다.)\n *   - '대관' 열(M)은 2026-12-15 추가: 일반 예약 중 전체·부분 대관이면 '대관', 아니면 빈 칸.\n *     없던 시트에는 머리글만 덧붙이고, 값이 빈 예전 행은 '대관 아님'으로 읽습니다.\n *     (체험단은 대관으로 저장하지 않습니다 — 보드에서도 체험단에는 대관 표시가 없습니다.)\n *   - 시트에서 만든 프로젝트(확장 프로그램 → Apps Script)면 그 시트를 씁니다.\n *   - script.google.com 에서 새로 만든 독립 프로젝트여도 아래 DEFAULT_SHEET_ID 로 같은 시트를 엽니다.\n *   - 다른 시트를 쓰려면 스크립트 속성 SHEET_ID / SHEET_NAME 을 지정하세요.\n *\n *  ▣ 시간 (2026-12-14 수정)\n *   시트에 '19:00' 을 그냥 쓰면 시트가 시간 값(0.7916…)으로 바꿔 저장하고, 다시 읽을 때\n *   1899-12-30 을 기준으로 한 Date 가 되어 시간대를 태우면 19:00 → 03:27 처럼 새벽으로\n *   어긋납니다(서울 1908년 이전 LMT +8:27:52). 그래서\n *     · 쓸 때 : '시간' 열을 텍스트 서식('@')으로 잡고 글자 그대로 저장\n *     · 읽을 때: 시트가 보여 주는 글자(getDisplayValues)를 먼저 읽고,\n *                날짜 객체는 시간대 변환 없이 UTC 자리(=시트에 적힌 시각)를 그대로 사용\n *   로 처리합니다. 시간대 설정과 무관하게 항상 적힌 시각 그대로 나옵니다.\n *\n *  ▣ 보기 전용(비밀번호 없이) 현황 — 2026-12-15 추가\n *   손님에게 주는 링크(?view=public)는 action=publicList 를 **PIN 없이** 부릅니다.\n *   이 응답에는 날짜·시간·인원·상태·구분·대관 여부와 **가린 이름·연락처**(이** / 010-****-****)만 담기고,\n *   비고·제공내역·예약ID 는 서버에서부터 내려보내지 않습니다. 취소·노쇠는 빠집니다.\n *   나머지 action(list/add/update/status/delete/ping)은 그대로 PIN 이 있어야 동작합니다.\n *   → 이 버전을 배포하지 않으면(구버전 웹앱) 보기 전용 화면은 배포본에 넣어 둔 기준 자료로 보이고,\n *     실시간(4초) 반영은 새 버전을 배포한 뒤에 켜집니다.\n *\n *  ▣ 응답\n *   JSON. 성공 { ok:true, ... } / 실패 { ok:false, error:'unauthorized' 등, message:'...' }\n * ════════════════════════════════════════════════════════════════════\n */\n\nvar DEFAULT_PIN = '';   // ← 매장 공용 6자리 PIN. 비워 두면 스크립트 속성 PIN 을 씁니다.\nvar DEFAULT_SHEET_ID = '1Chr5PJOeyTNrElEhl3wHCKer6TO6RuuAJVPt2ty55Fs';   // 와그자그 교동점 예약 통합 관리 대장\nvar DEFAULT_SHEET_NAME = '예약내역';\nvar HEADERS = ['예약ID', '예약일', '시간', '요일', '예약자', '인원', '연락처', '상태', '등록일', '비고', '구분', '제공내역', '대관'];\nvar STATUSES = ['예약확정', '방문완료', '취소', '노쇼'];\nvar TYPES = ['일반', '체험단'];\nvar BENEFITS = ['3만원 이용권(주류포함)', '4만원 이용권(주류포함)', '5만원 이용권(주류포함)', '6만원 이용권(주류포함)'];\nvar RENTAL_MARK = '대관';   // '대관' 열에 적히는 값 (아니면 빈 칸)\nvar FEATURES = ['type', 'benefit', 'rental', 'public'];   // 보드가 '구분'·'제공내역'·'대관' 열과 'publicList'(보기 전용) 지원을 판단하는 표시\nvar WD = ['일', '월', '화', '수', '목', '금', '토'];\nvar KST = 'Asia/Seoul';\n\n/* ───────────────────────────── 진입점 ───────────────────────────── */\n\nfunction doGet(e) {\n  var out = handleRequest_(e, true);\n  // JSONP: 브라우저가 POST 응답을 CORS 로 막을 때 보드가 <script> 로 읽어 갈 수 있게 합니다.\n  var cb = e && e.parameter ? String(e.parameter.callback || '') : '';\n  if (/^[A-Za-z_$][\\w$.]{0,64}$/.test(cb)) {\n    return ContentService.createTextOutput(cb + '(' + JSON.stringify(out) + ')')\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return respond_(out);\n}\n\nfunction doPost(e) {\n  return respond_(handleRequest_(e, false));\n}\n\n/**\n * GET(주소창·연결 확인용) 과 POST(보드의 fetch) 를 같은 규칙으로 처리합니다.\n * 보드는 CORS preflight 가 없는 단순 요청(text/plain)으로 POST 합니다.\n */\nfunction handleRequest_(e, isGet) {\n  var req = {};\n  var k;\n  if (e && e.parameter) {\n    for (k in e.parameter) req[k] = e.parameter[k];\n  }\n  if (!isGet && e && e.postData && e.postData.contents) {\n    var body = null;\n    try {\n      body = JSON.parse(e.postData.contents);\n    } catch (err) {\n      body = null;\n    }\n    if (body && typeof body === 'object') {\n      for (k in body) req[k] = body[k];\n    }\n  }\n\n  if (!pin_()) {\n    return { ok: false, error: 'not_configured', message: '웹앱에 PIN 이 설정되지 않았습니다. Code.gs 맨 위 DEFAULT_PIN 에 매장 6자리를 넣고 다시 배포해 주세요.' };\n  }\n\n  var action = String(req.action || 'list');\n\n  /* ── 보기 전용(비밀번호 없이) 예약 현황 — 2026-12-15 추가\n     손님에게 주는 링크(?view=public)가 PIN 없이 부르는 유일한 action 입니다.\n     이름·연락처는 **서버에서 가려서** 내려보내고(이** / 010-****-****), 비고·제공내역·예약ID 는\n     아예 담지 않습니다 — 네트워크 응답을 열어도 실제 이름·전체 번호가 나오지 않습니다.\n     취소·노쇼는 현황에서 뺍니다. 다른 action 은 지금처럼 PIN 이 필요합니다. */\n  if (action === 'publicList') {\n    try {\n      return publicListAction_();\n    } catch (err) {\n      return { ok: false, error: 'server_error', message: String((err && err.message) || err) };\n    }\n  }\n\n  if (!samePin_(req.pin)) {\n    return { ok: false, error: 'unauthorized', message: 'PIN이 맞지 않습니다.' };\n  }\n\n  try {\n    if (action === 'list') return listAction_();\n    if (action === 'add') return addAction_(itemFrom_(req));\n    if (action === 'update') return updateAction_(itemFrom_(req));\n    if (action === 'status') return statusAction_(req.id || (req.item && req.item.id), req.status || (req.item && req.item.status));\n    if (action === 'delete') return deleteAction_(req.id || (req.item && req.item.id));\n    if (action === 'ping') return { ok: true, action: 'ping', sheet: sheet_().getName(), features: FEATURES, serverTime: nowIso_() };\n    return { ok: false, error: 'unknown_action', message: '지원하지 않는 action 입니다: ' + action };\n  } catch (err) {\n    return { ok: false, error: 'server_error', message: String((err && err.message) || err) };\n  }\n}\n\n/**\n * 예약 한 건의 필드를 꺼냅니다.\n *  - POST: body.item 이 객체\n *  - JSONP(GET): item 이 JSON 문자열\n *  - 예외적으로 필드가 최상위에 바로 온 경우도 받아 줍니다.\n */\nfunction itemFrom_(req) {\n  var it = req.item;\n  if (it) {\n    if (typeof it === 'string') {\n      try { return JSON.parse(it); } catch (err) { return null; }\n    }\n    return it;\n  }\n  var keys = ['id', 'date', 'time', 'name', 'party', 'phone', 'status', 'memo', 'createdAt', 'type', 'benefit', 'rental'];   // 'type' = 구분(일반/체험단) · 'benefit' = 제공내역(체험단 이용권) · 'rental' = 대관('대관'/빈 값)\n  var flat = {};\n  var any = false;\n  for (var i = 0; i < keys.length; i++) {\n    if (req[keys[i]] !== undefined && req[keys[i]] !== '') {\n      flat[keys[i]] = req[keys[i]];\n      any = true;\n    }\n  }\n  return any ? flat : null;\n}\n\n/* ───────────────────────────── 액션 ───────────────────────────── */\n\nfunction listAction_() {\n  var sh = sheet_();\n  var items = readItems_(sh);\n  return {\n    ok: true,\n    action: 'list',\n    sheet: sh.getName(),\n    features: FEATURES,\n    count: items.length,\n    items: items.map(function (it) { return publicItem_(it); }),\n    serverTime: nowIso_()\n  };\n}\n\nfunction addAction_(item) {\n  if (!item) throw new Error('예약 내용이 없습니다.');\n\n  var date = ymd_(item.date);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new Error('예약일 형식이 올바르지 않습니다: ' + item.date);\n  var name = str_(item.name);\n  if (!name) throw new Error('예약자 이름이 없습니다.');\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n\n    var id = validId_(item.id);\n    if (!id || items.some(function (x) { return x.id === id; })) id = nextId_(items);\n\n    var rec = {\n      id: id,\n      date: date,\n      time: hm_(item.time),\n      weekday: weekdayOf_(date),\n      name: name,\n      party: num_(item.party) || 1,\n      phone: str_(item.phone),\n      status: STATUSES.indexOf(str_(item.status)) >= 0 ? str_(item.status) : '예약확정',\n      createdAt: ymd_(item.createdAt) || today_(),\n      memo: str_(item.memo),\n      type: typeOf_(item.type),\n      benefit: benefitOf_(item.benefit),\n      rental: rentalOf_(item.rental, item.type)\n    };\n\n    var row = sh.getLastRow() + 1;\n    writeRow_(sh, row, rec);\n\n    return { ok: true, action: 'add', item: publicItem_(rec), count: items.length + 1, serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction updateAction_(patch) {\n  if (!patch) throw new Error('수정할 예약 내용이 없습니다.');\n  var id = validId_(patch.id);\n  if (!id) throw new Error('예약ID가 없습니다.');\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n    var found = null;\n    for (var i = 0; i < items.length; i++) {\n      if (items[i].id === id) { found = items[i]; break; }\n    }\n    if (!found) return { ok: false, error: 'not_found', message: '예약ID를 찾지 못했습니다: ' + id };\n\n    var date = ymd_(patch.date) || found.date;\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new Error('예약일 형식이 올바르지 않습니다: ' + patch.date);\n\n    var rec = {\n      id: found.id,\n      date: date,\n      time: hm_(patch.time || found.time),\n      weekday: weekdayOf_(date),\n      name: str_(patch.name) || found.name,\n      party: num_(patch.party) || found.party,\n      phone: patch.phone === undefined ? found.phone : str_(patch.phone),\n      status: STATUSES.indexOf(str_(patch.status)) >= 0 ? str_(patch.status) : found.status,\n      createdAt: found.createdAt || today_(),\n      memo: patch.memo === undefined ? found.memo : str_(patch.memo),\n      type: patch.type === undefined ? found.type : typeOf_(patch.type),\n      benefit: patch.benefit === undefined ? found.benefit : benefitOf_(patch.benefit),\n      rental: patch.rental === undefined ? found.rental : rentalOf_(patch.rental, patch.type === undefined ? found.type : patch.type)\n    };\n\n    writeRow_(sh, found.row, rec);\n    return { ok: true, action: 'update', item: publicItem_(rec), serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction statusAction_(id, status) {\n  var key = validId_(id);\n  var next = str_(status);\n  if (!key) throw new Error('예약ID가 없습니다.');\n  if (STATUSES.indexOf(next) < 0) throw new Error('상태는 ' + STATUSES.join(' / ') + ' 중 하나여야 합니다: ' + status);\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n    var found = null;\n    for (var i = 0; i < items.length; i++) {\n      if (items[i].id === key) { found = items[i]; break; }\n    }\n    if (!found) return { ok: false, error: 'not_found', message: '예약ID를 찾지 못했습니다: ' + key };\n\n    // 상태 열(H = 8번째)만 빠르게 바꿉니다.\n    sh.getRange(found.row, 8).setValues([[next]]);\n    found.status = next;\n    return { ok: true, action: 'status', item: publicItem_(found), serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction deleteAction_(id) {\n  var key = validId_(id);\n  if (!key) throw new Error('예약ID가 없습니다.');\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) throw new Error('다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.');\n  try {\n    var sh = sheet_();\n    var items = readItems_(sh);\n    var found = null;\n    for (var i = 0; i < items.length; i++) {\n      if (items[i].id === key) { found = items[i]; break; }\n    }\n    if (!found) return { ok: false, error: 'not_found', message: '예약ID를 찾지 못했습니다: ' + key };\n    sh.deleteRow(found.row);\n    return { ok: true, action: 'delete', id: key, count: items.length - 1, serverTime: nowIso_() };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/* ─────────────────────────── 시트 읽기·쓰기 ─────────────────────────── */\n\nfunction sheet_() {\n  var props = PropertiesService.getScriptProperties();\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) {\n    var id = props.getProperty('SHEET_ID') || DEFAULT_SHEET_ID;\n    if (id) {\n      try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; }\n    }\n  }\n  if (!ss) throw new Error('스프레드시트를 찾지 못했습니다. 시트의 [확장 프로그램 → Apps Script]에서 만든 프로젝트인지, 또는 스크립트 속성 SHEET_ID 가 맞는지 확인해 주세요.');\n\n  var name = props.getProperty('SHEET_NAME') || DEFAULT_SHEET_NAME;\n  var sh = ss.getSheetByName(name);\n  if (!sh) sh = ss.insertSheet(name);\n  ensureHeader_(sh);\n  return sh;\n}\n\nfunction ensureHeader_(sh) {\n  var width = HEADERS.length;\n  var first = sh.getRange(1, 1, 1, width).getValues()[0];\n  var empty = first.join('') === '';\n  if (empty) {\n    var head = sh.getRange(1, 1, 1, width);\n    head.setValues([HEADERS]);\n    head.setFontWeight('bold');\n    head.setBackground('#eef1ff');\n    sh.setFrozenRows(1);\n    return;\n  }\n  // 예전 머리글(구분·제공내역·대관 열 없음)이면 마지막으로 채워진 열 뒤에 비어 있는 머리글만 덧붙입니다\n  // — 기존 열 순서·값은 건드리지 않습니다.\n  var lastFilled = -1;\n  for (var i = 0; i < width; i++) {\n    if (str_(first[i])) lastFilled = i;\n  }\n  if (lastFilled < 0) return;\n  for (var j = lastFilled + 1; j < width; j++) {\n    if (!str_(HEADERS[j])) continue;\n    var cell = sh.getRange(1, j + 1);\n    cell.setValues([[HEADERS[j]]]);\n    cell.setFontWeight('bold');\n    cell.setBackground('#eef1ff');\n  }\n  renameLastHeader_(sh, first, lastFilled);\n}\n\n/**\n * 마지막 열 이름이 바뀐 경우(2026-12-14: L열 '등록자' → '제공내역') 이름만 고칩니다.\n * 마지막으로 값이 있던 열(lastFilled, 0부터)의 앞 머리글들이 이 보드의 머리글과 같을 때만\n * 손대므로, 다른 열·자료는 건드리지 않습니다. (2026-12-15: M열 '대관'을 덧붙인 뒤에도\n * L열 이름 교체가 계속 동작하도록 마지막 열 기준을 새 머리글 길이가 아닌 '차 있는 마지막 열'로 바꿈)\n */\nfunction renameLastHeader_(sh, first, lastFilled) {\n  if (lastFilled === undefined || lastFilled < 0) return;\n  var have = str_(first[lastFilled]);\n  var want = HEADERS[lastFilled] || '';\n  if (!have || !want || have === want) return;\n  for (var k = 0; k < lastFilled; k++) {\n    if (str_(first[k]) !== HEADERS[k]) return;\n  }\n  var cell = sh.getRange(1, lastFilled + 1);\n  cell.setValues([[want]]);\n  cell.setFontWeight('bold');\n  cell.setBackground('#eef1ff');\n}\n\nfunction readItems_(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  var range = sh.getRange(2, 1, last - 1, HEADERS.length);\n  var values = range.getValues();\n  // 시트가 실제로 보여 주는 글자. 시간·날짜를 시간대 변환 없이 그대로 읽기 위해 함께 가져옵니다.\n  var shown = [];\n  try { shown = range.getDisplayValues(); } catch (err) { shown = []; }\n  var out = [];\n  for (var i = 0; i < values.length; i++) {\n    var r = values[i];\n    var d = shown[i] || [];\n    var id = str_(r[0]);\n    var name = str_(r[4]);\n    if (!id && !name) continue;                     // 빈 줄은 건너뜁니다\n    var date = ymdCell_(r[1], d[1]);\n    out.push({\n      id: id || ('B-' + pad_(i + 1, 3)),\n      date: date,\n      time: hmCell_(r[2], d[2]),\n      weekday: str_(r[3]) || weekdayOf_(date),\n      name: name,\n      party: num_(r[5]) || 1,\n      phone: str_(r[6]),\n      status: STATUSES.indexOf(str_(r[7])) >= 0 ? str_(r[7]) : '예약확정',\n      createdAt: ymdCell_(r[8], d[8]),\n      memo: str_(r[9]),\n      type: typeOf_(r[10]),        // 빈 값(예전 행)은 '일반'\n      benefit: benefitOf_(r[11]),  // 빈 값(제공내역 열 이전 행)은 빈 칸\n      rental: rentalOf_(r[12], r[10]),   // 빈 값(대관 열 이전 행)은 '대관 아님'\n      row: i + 2\n    });\n  }\n  return out;\n}\n\n/**\n * 한 행을 씁니다.\n *  - 예약ID·연락처: 앞자리 0 이 사라지지 않도록 텍스트 서식\n *  - 시간: '19:00' 이 시간 값(0.7916…)으로 바뀌면 읽을 때 새벽 시각으로 어긋나므로 텍스트 서식으로 저장\n */\nfunction writeRow_(sh, row, rec) {\n  sh.getRange(row, 1).setNumberFormat('@');\n  sh.getRange(row, 3).setNumberFormat('@');\n  sh.getRange(row, 7).setNumberFormat('@');\n  sh.getRange(row, 11).setNumberFormat('@');     // 구분(일반/체험단) 글자 그대로\n  sh.getRange(row, 12).setNumberFormat('@');     // 제공내역(이용권) 글자 그대로\n  sh.getRange(row, 13).setNumberFormat('@');     // 대관('대관'/빈 값) 글자 그대로\n  sh.getRange(row, 1, 1, HEADERS.length).setValues([[\n    rec.id, rec.date, rec.time, rec.weekday, rec.name, rec.party, rec.phone, rec.status, rec.createdAt, rec.memo,\n    rec.type, rec.benefit, rec.rental\n  ]]);\n}\n\nfunction publicItem_(it) {\n  return {\n    id: it.id, date: it.date, time: it.time, weekday: it.weekday, name: it.name, party: it.party,\n    phone: it.phone, status: it.status, createdAt: it.createdAt, memo: it.memo, type: it.type || '일반',\n    benefit: it.benefit || '', rental: it.rental || ''\n  };\n}\n\n/* ──────────────── 보기 전용(공개) 현황 — 2026-12-15 ──────────────── */\n\n/** 손님용 현황. 취소·노쇼는 빼고, 이름·연락처는 가려서 내려보냅니다. 비고·제공내역·예약ID 없음. */\nfunction publicListAction_() {\n  var sh = sheet_();\n  var items = readItems_(sh).filter(function (it) {\n    return it.status !== '취소' && it.status !== '노쇼';\n  });\n  return {\n    ok: true,\n    action: 'publicList',\n    sheet: sh.getName(),\n    features: FEATURES,\n    count: items.length,\n    generatedAt: nowIso_(),\n    items: items.map(function (it) { return publicSafeItem_(it); })\n  };\n}\n\n/** 공개해도 되는 필드만 — 이름·연락처는 가린 값만 담깁니다. */\nfunction publicSafeItem_(it) {\n  return {\n    date: it.date,\n    time: it.time,\n    party: it.party,\n    status: it.status,\n    type: it.type || '일반',\n    rental: it.rental || '',\n    name: maskName_(it.name),\n    phone: maskPhone_(it.phone)\n  };\n}\n\n/** '이창희' → '이**' · '김수' → '김*' · 한 글자 → '*' (첫 글자만 남기고 나머지는 *) */\nfunction maskName_(v) {\n  var s = str_(v).replace(/\\s+/g, '');   // 공백은 글자로 세지 않습니다 ('이 창희' → '이**')\n  if (!s) return '';\n  var chars = Array.from ? Array.from(s) : s.split('');\n  if (chars.length <= 1) return '*';\n  var out = chars[0];\n  for (var i = 1; i < chars.length; i++) out += '*';\n  return out;\n}\n\n/** '010-1234-5678' → '010-****-****' (앞 3자리만 남김) · 번호가 없으면 빈 칸 */\nfunction maskPhone_(v) {\n  var d = String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, '');\n  if (!d) return '';\n  return d.slice(0, 3) + '-****-****';\n}\n\n/**\n * '대관' 값 정리 — '대관' 이면 '대관', 나머지(빈 값·예전 행·체험단)는 빈 칸.\n * 보드가 true/false 로 보내도 받아 줍니다.\n */\nfunction rentalOf_(v, type) {\n  if (type !== undefined && typeOf_(type) === '체험단') return '';   // 체험단은 대관 아님\n  if (v === true) return RENTAL_MARK;\n  var s = str_(v).replace(/\\s+/g, '').toLowerCase();\n  if (!s) return '';\n  if (s === '대관' || s === 'y' || s === 'yes' || s === 'o' || s === '1' || s === 'true') return RENTAL_MARK;\n  return '';\n}\n\n/** '제공내역' 값 정리 — 체험단 이용권 4종만 남기고 나머지(빈 값·옛 등록자 값)는 빈 칸 */\nfunction benefitOf_(v) {\n  var s = str_(v);\n  if (!s) return '';\n  if (BENEFITS.indexOf(s) >= 0) return s;\n  var m = s.replace(/\\s+/g, '').match(/^([3-6])만원/);\n  if (!m) return '';\n  for (var i = 0; i < BENEFITS.length; i++) {\n    if (BENEFITS[i].indexOf(m[1] + '만원') === 0) return BENEFITS[i];\n  }\n  return '';\n}\n\n/** '구분' 값 정리 — 비어 있거나 모르는 값은 '일반' (예전 행·구보드 호환) */\nfunction typeOf_(v) {\n  var s = str_(v);\n  if (!s) return '일반';\n  if (s === '체험단' || s === '체험' || s.toLowerCase() === 'exp' || s.toLowerCase() === 'experience') return '체험단';\n  return '일반';\n}\n\n/* ───────────────────────────── 값 정리 ───────────────────────────── */\n\nfunction str_(v) {\n  if (v === null || v === undefined) return '';\n  return String(v).replace(/\\u00a0/g, ' ').trim();\n}\n\nfunction num_(v) {\n  var n = Number(String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, ''));\n  return isNaN(n) ? 0 : n;\n}\n\nfunction pad_(n, len) {\n  var s = String(n);\n  while (s.length < len) s = '0' + s;\n  return s;\n}\n\nfunction isDate_(v) {\n  return Object.prototype.toString.call(v) === '[object Date]';\n}\n\n/**\n * 시트 셀 값을 'YYYY-MM-DD' 로. 날짜 서식이든 글자든 모두 받습니다.\n *  - 시간대 변환을 하지 않습니다. 시트는 '벽시계 값'을 저장하므로 UTC 자리를 그대로 읽으면\n *    스프레드시트·스크립트 시간대가 무엇이든 적힌 날짜가 그대로 나옵니다.\n */\nfunction ymd_(v) {\n  if (v === null || v === undefined || v === '') return '';\n  if (isDate_(v)) {\n    var y = v.getUTCFullYear();\n    if (y < 1901) return '';                 // 1899-12-30 기준 = '시간만' 있는 셀\n    return y + '-' + pad_(v.getUTCMonth() + 1, 2) + '-' + pad_(v.getUTCDate(), 2);\n  }\n  if (typeof v === 'number' && isFinite(v) && v > 0) {\n    var sd = serialDate_(v);\n    return sd.getUTCFullYear() + '-' + pad_(sd.getUTCMonth() + 1, 2) + '-' + pad_(sd.getUTCDate(), 2);\n  }\n  var m = String(v).match(/(\\d{4})\\s*[-.\\/년]\\s*(\\d{1,2})\\s*[-.\\/월]\\s*(\\d{1,2})/);\n  if (!m) return str_(v).slice(0, 10);\n  return m[1] + '-' + pad_(m[2], 2) + '-' + pad_(m[3], 2);\n}\n\n/**\n * 시트 셀 값을 'HH:mm' 로.\n *  - 글자('19:00' · '오후 7시' · '7:00 PM')는 그대로 읽습니다.\n *  - 날짜 객체(시간 셀은 1899-12-30 기준)는 시간대를 태우지 않고 UTC 자리를 씁니다.\n *    (서울 시간대로 포맷하면 1908년 이전 LMT +8:27:52 가 더해져 19:00 → 03:27 이 됩니다.)\n */\nfunction hm_(v) {\n  if (v === null || v === undefined || v === '') return '19:00';\n  if (isDate_(v)) return pad_(v.getUTCHours(), 2) + ':' + pad_(v.getUTCMinutes(), 2);\n  if (typeof v === 'number' && isFinite(v)) {\n    var frac = v - Math.floor(v);\n    if (frac < 0) frac += 1;\n    var mins = Math.round(frac * 1440) % 1440;\n    return pad_(Math.floor(mins / 60), 2) + ':' + pad_(mins % 60, 2);\n  }\n  var t = parseTimeText_(v);\n  if (t) return t;\n  return str_(v) || '19:00';\n}\n\n/** 셀 값 + 시트가 보여 주는 글자 → 'YYYY-MM-DD'. 보여 주는 글자를 먼저 믿습니다. */\nfunction ymdCell_(v, shown) {\n  var text = ymd_(shown);\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) return text;\n  return ymd_(v);\n}\n\n/** 셀 값 + 시트가 보여 주는 글자 → 'HH:mm'. 보여 주는 글자를 먼저 믿습니다. */\nfunction hmCell_(v, shown) {\n  var text = parseTimeText_(shown);\n  if (text) return text;\n  return hm_(v);\n}\n\n/** '19:00' · '19시 30분' · '오후 7:00' · '7:00 pm' · '19:00:00' → 'HH:mm'. 못 읽으면 ''. */\nfunction parseTimeText_(v) {\n  var s = str_(v).replace(/\\u00a0/g, ' ');\n  if (!s) return '';\n  if (/^\\s*\\d{4}\\s*[-.\\/년]/.test(s)) return '';    // 날짜가 들어간 칸('2026. 12. 21.')은 시간이 아님\n  var mer = '';\n  var pre = s.match(/^\\s*(오전|오후|새벽|아침|점심|저녁|밤|am|pm|a\\.m\\.|p\\.m\\.)\\s*/i);\n  if (pre) {\n    var k = pre[1].toLowerCase();\n    mer = (k === '오전' || k === '새벽' || k === '아침' || k.charAt(0) === 'a') ? 'am' : 'pm';\n    s = s.slice(pre[0].length);\n  }\n  var suf = s.match(/\\s*(am|pm|a\\.m\\.|p\\.m\\.)\\s*$/i);\n  if (suf) {\n    mer = suf[1].charAt(0).toLowerCase() === 'a' ? 'am' : 'pm';\n    s = s.slice(0, suf.index);\n  }\n  var m = s.match(/(\\d{1,2})\\s*[:시.]\\s*(\\d{0,2})/);\n  if (!m) {\n    m = s.match(/(\\d{1,2})\\s*시/);               // '오후 7시' 처럼 분이 없는 경우\n    if (!m) return '';\n    m = [m[0], m[1], ''];\n  }\n  var h = Number(m[1]);\n  var mi = m[2] ? Number(m[2]) : 0;\n  if (isNaN(h) || isNaN(mi)) return '';\n  if (mer) {\n    if (h < 1 || h > 12) return '';\n    if (mer === 'pm' && h < 12) h += 12;\n    if (mer === 'am' && h === 12) h = 0;\n  }\n  if (h < 0 || h > 23 || mi < 0 || mi > 59) return '';\n  return pad_(h, 2) + ':' + pad_(mi, 2);\n}\n\n/** 시트 일련번호(1899-12-30 = 0) → Date. 시간대 없는 값으로 다룹니다. */\nfunction serialDate_(n) {\n  return new Date(Math.round((n - 25569) * 86400000));   // 25569 = 1970-01-01 의 일련번호\n}\n\nfunction weekdayOf_(dateStr) {\n  var m = String(dateStr || '').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n  if (!m) return '';\n  var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));\n  return WD[d.getUTCDay()];\n}\n\nfunction validId_(v) {\n  var s = str_(v).toUpperCase();\n  return /^B-\\d{1,4}$/.test(s) ? s : '';\n}\n\nfunction nextId_(items) {\n  var max = 0;\n  for (var i = 0; i < items.length; i++) {\n    var m = String(items[i].id).match(/^B-(\\d+)$/);\n    if (m) max = Math.max(max, Number(m[1]));\n  }\n  return 'B-' + pad_(max + 1, 3);\n}\n\nfunction today_() {\n  return Utilities.formatDate(new Date(), KST, 'yyyy-MM-dd');\n}\n\nfunction nowIso_() {\n  return new Date().toISOString();\n}\n\n/* ───────────────────────────── PIN · 응답 ───────────────────────────── */\n\nfunction pin_() {\n  var props = PropertiesService.getScriptProperties();\n  var p = props.getProperty('PIN');\n  if (p && String(p).trim()) return String(p).trim();\n  return String(DEFAULT_PIN || '').trim();\n}\n\nfunction samePin_(given) {\n  var a = String(given === null || given === undefined ? '' : given).trim();\n  var b = pin_();\n  if (!b) return false;\n  if (a.length !== b.length) return false;\n  var diff = 0;\n  for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\n\nfunction respond_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
 
 </script>
 <script>
-window.WZ_SEED = "ICA+AE5KEBcOFwtGVUwQTFVKU1FaGBNeWVhcG0VVTRJNVFYBEFlGUxoJXgtpShAVA1tVRi1DVx0DEh4UExsIVBALEE5XS1lJXlxKHAASHhQDExFUEAsQTV5DX1RNQkVDU11XFE1Yl4Gn3bbNi97rRkNMF0xAREsUTUtKHRBBWhMJHE1eTV5WHR8CBANBV0UBAAEQUEUKGwUbGxQPCBLerv+W6YzfqKeQx+xNSE0NFUhTRFdSNg5eCxADAk5RVF5VQlxQDx4SX1MaFV4LENq51Ir/zo/fx0fHgYXeqtdaloCGE08hGg==";
+window.WZ_SEED = "ICA+CE1JEVpYEgNbVUYYDwBXU1cfVBgVF1BfVREdEwpFQ15ITQcTSF9DEAwsAV5QVRAJE3NRV0leRkNMA0xGVRAMVUhMCwcfAgMcTVVbQ0YbBwpIEAoQB05ATAkTHhFfUBECW1VGhN7ywbaB3pHzWFAbQVNBRUheXUhZSE0eD0JcVRAMVUpNCRwABQQHUV5JXVRNQkVeRlFGQwRYRhvdqrvdpMGK4PqIz/tFARBTQFMWDhldcEYRCxNOV0tZSV5fSh8FEh4UGh8RVhMIEdq61Ir/zo/fx0fHgYXeqtdaloiFEE5sTA==";
 
 </script>
 <!-- 보기 전용(공개) 현황 — build.py 가 data/public-seed.json 을 넣습니다.
@@ -1428,6 +1484,10 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   /* 화면이 다시 보일 때 바로 한 번 맞추되, 이 시간 안에 이미 맞췄으면 건너뜁니다. */
   var SYNC_RETURN_MS = 1000;
   var PIN_PLACEHOLDER = "var DEFAULT_PIN = '';";
+  /* 2026-12-15 요청: 비밀번호를 4자리 → **6자리**로 늘렸습니다. 잠금·연동·취소 확인이 모두 이 길이를 씁니다.
+     (값은 data/config.json 에만 있고, 배포본에는 들어가지 않습니다.) */
+  var PIN_LEN = 6;
+  var PIN_RE = /^\d{6}$/;
 
   /* ------------------ 보기 전용(비밀번호 없이) 모드 ------------------
      2026-12-15 요청: "관리자(예약 입력 및 취소가능한자)들은 비밀번호 쳐서 들어가고
@@ -1691,6 +1751,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     typeSupport: true,  // 구버전 웹앱(구분 열 없음)이면 false — 체험단 구분은 기기에만 남깁니다
     authorSupport: true, // (구버전 호환용 이름) 시트에 '제공내역'을 남길 수 있는지
     rentalSupport: true, // 구버전 웹앱(대관 열 없음)이면 false — 대관 표시는 기기에만 남깁니다
+    publicSupport: true, // 구버전 웹앱(publicList 없음)이면 false — 보기 전용은 배포본 기준 자료로 보입니다
     lastAt: null,
     error: '',
     timer: null,
@@ -2075,7 +2136,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var isRental = !isExp && !!it.rental;
     var phone = digits(it.phone);
     var html = '<article class="card' + (isDead(it) ? ' canceled' : '') + (isExp ? ' is-exp' : '') +
-      (isRental ? ' is-rental' : '') +
+      (isRental ? ' is-rental' : '') + (!isExp && !isRental ? ' is-gen' : '') +
       '" data-id="' + esc(it.id) + '" data-type="' + esc(it.type) + '"' +
       (isRental ? ' data-rental="1"' : '') + '>' +
       '<div class="card-top"><div class="when">' +
@@ -2390,12 +2451,14 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
 
   /** 이 웹앱이 '구분(체험단)'·'제공내역' 열을 아는지 — 새 Code.gs 는 features:['type','benefit'] 를 돌려줍니다. */
   function detectSupport(out) {
-    var type = false, benefit = false, rental = false;
-    if (!out) return { type: false, benefit: false, rental: false };
+    var type = false, benefit = false, rental = false, pub = false;
+    if (!out) return { type: false, benefit: false, rental: false, public: false };
     if (Array.isArray(out.features)) {
       type = out.features.indexOf('type') >= 0;
       benefit = out.features.indexOf('benefit') >= 0;
       rental = out.features.indexOf('rental') >= 0;
+      /* 새 Code.gs 는 'public' 을 함께 알려 줍니다 — 보기 전용(?view=public) 실시간 반영 지원 */
+      pub = out.features.indexOf('public') >= 0;
     }
     var items = out.items || [];
     if (!type || !benefit || !rental) {
@@ -2405,7 +2468,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
         if (!rental && Object.prototype.hasOwnProperty.call(items[i], 'rental')) rental = true;
       }
     }
-    return { type: type, benefit: benefit, rental: rental };
+    return { type: type, benefit: benefit, rental: rental, public: pub };
   }
 
   /**
@@ -2450,6 +2513,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       SYNC.typeSupport = det.type;
       SYNC.authorSupport = det.benefit;
       SYNC.rentalSupport = det.rental;
+      SYNC.publicSupport = det.public;
       applyServerItems(out.items || []);
       SYNC.status = 'online';
       SYNC.error = '';
@@ -2601,7 +2665,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     state.calMonth = defaultMonth();
   }
   function unlock(pin) {
-    if (!/^\d{4}$/.test(pin)) return false;
+    if (!PIN_RE.test(pin)) return false;
     var stored = null;
     try { stored = localStorage.getItem(STORE_KEY); } catch (e) { stored = null; }
     var p = stored ? decrypt(pin, stored) : null;
@@ -2656,6 +2720,8 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     closeModal('modal');
     closeModal('data-modal');
     closeModal('sync-modal');
+    if (PIN_PROMPT.open) closePromptPin(false);
+    closeModal('pin-modal');
   }
   /** 잠금 화면으로 돌아갈 때 공개 모드 표시를 함께 정리합니다. */
   function resetAdminUI() {
@@ -2675,6 +2741,77 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var upcoming = dataItems().filter(function (i) { return i.date >= t && !isDead(i); }).sort(byDateAsc);
     var d = upcoming.length ? parseYmd(upcoming[0].date) : new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
+  }
+
+
+  /* ------------- 예약 취소·노쇼·삭제 확인용 6자리 비밀번호 (2026-12-15) -------------
+     요청: "예약취소시에도 비밀번호 넣도록 해줘" (비밀번호는 6자리로 변경)
+     → 카드 상태를 취소·노쇼로 바꾸거나, 수정 모달에서 취소·노쇼로 저장하거나, 예약을 삭제할 때
+       이 키패드가 한 번 더 뜨고, 매장 비밀번호 6자리가 맞아야만 실행됩니다.
+       틀리면 흔들림 + 오류 문구를 보이고 기존 상태를 그대로 둡니다. */
+  var PIN_PROMPT = { open: false, buf: '', resolve: null };
+
+  function paintPromptPin() {
+    $$('#pin-confirm-dots .dot').forEach(function (d, i) {
+      d.classList.toggle('on', i < PIN_PROMPT.buf.length);
+    });
+  }
+
+  /** 입력한 6자리가 지금 로그인한 매장 비밀번호와 같은가? */
+  function checkPin(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!PIN_RE.test(s)) return false;
+    if (state.mode !== 'admin') return false;
+    if (state.pin) return s === String(state.pin);
+    /* 예외: 메모리 PIN 이 없으면 저장된 암호문을 이 PIN 으로 풀어 봅니다 */
+    var stored = null;
+    try { stored = localStorage.getItem(STORE_KEY); } catch (e) { stored = null; }
+    if (stored && decrypt(s, stored)) return true;
+    return !!decrypt(s, SEED);
+  }
+
+  /** 비밀번호 확인 창을 열고 Promise<boolean> 을 돌려줍니다. */
+  function askPin(opt) {
+    opt = opt || {};
+    return new Promise(function (resolve) {
+      if (PIN_PROMPT.resolve) PIN_PROMPT.resolve(false);   // 앞선 요청이 있으면 취소로 마무리
+      PIN_PROMPT.open = true;
+      PIN_PROMPT.buf = '';
+      PIN_PROMPT.resolve = resolve;
+      $('#pin-modal-title').textContent = opt.title || '비밀번호 확인';
+      $('#pin-confirm-msg').textContent = opt.message
+        || '계속하려면 매장 비밀번호 6자리를 입력해 주세요.';
+      $('#pin-confirm-error').textContent = '';
+      paintPromptPin();
+      openModal('pin-modal');
+      setTimeout(function () {
+        var first = $('#pin-confirm-keypad [data-key="1"]');
+        if (first) first.focus();
+      }, 40);
+    });
+  }
+
+  function closePromptPin(ok) {
+    var resolve = PIN_PROMPT.resolve;
+    PIN_PROMPT.open = false;
+    PIN_PROMPT.buf = '';
+    PIN_PROMPT.resolve = null;
+    closeModal('pin-modal');
+    if (resolve) resolve(!!ok);
+  }
+
+  function submitPromptPin() {
+    if (!PIN_PROMPT.open) return;
+    if (checkPin(PIN_PROMPT.buf)) { closePromptPin(true); return; }
+    $('#pin-confirm-error').textContent = '비밀번호가 맞지 않습니다. 다시 입력해 주세요.';
+    var sheet = $('#pin-modal .sheet');
+    if (sheet) {
+      sheet.classList.remove('shake');
+      void sheet.offsetWidth;
+      sheet.classList.add('shake');
+    }
+    PIN_PROMPT.buf = '';
+    paintPromptPin();
   }
 
   /* ==================== 보기 전용(비밀번호 없이) 모드 ====================
@@ -2818,7 +2955,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var rental = !!it.rental;
     var group = num(it.party) >= GROUP_MIN;
     var aria = timeKo(it.time) + ' · ' + (rental ? '대관 ' : '') + num(it.party) + '명 예약';
-    return '<article class="pub-slot' + (rental ? ' is-rental' : '') + '" aria-label="' + esc(aria) + '">' +
+    return '<article class="pub-slot' + (rental ? ' is-rental' : ' is-gen') + '" aria-label="' + esc(aria) + '">' +
       '<span class="ps-when"><b>' + esc(timeKo(it.time)) + '</b>' +
         (rental ? '<span class="ps-rental">대관</span>' : '') + '</span>' +
       '<span class="ps-who"><span class="ps-name">' + esc(it.name || '*') + '</span>' +
@@ -3093,15 +3230,30 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
 
     if (state.editingId) {
       var cur = state.items.filter(function (x) { return x.id === state.editingId; })[0];
-      var edited = normalize(Object.assign({}, cur || {}, data, { id: state.editingId }));
-      state.items = state.items.map(function (i) { return i.id === state.editingId ? edited : i; });
-      state.items.sort(byDateAsc);
-      save();
-      closeModal('modal');
-      renderAll();
-      toast('예약을 수정했습니다.');
-      pushWrite('update', { item: edited }, '수정한 예약을 시트에 저장하지 못했습니다')
-        .then(function (ok) { if (ok) typeSyncNote(edited); });
+      var doUpdate = function () {
+        var edited = normalize(Object.assign({}, cur || {}, data, { id: state.editingId }));
+        state.items = state.items.map(function (i) { return i.id === state.editingId ? edited : i; });
+        state.items.sort(byDateAsc);
+        save();
+        closeModal('modal');
+        renderAll();
+        toast('예약을 수정했습니다.');
+        pushWrite('update', { item: edited }, '수정한 예약을 시트에 저장하지 못했습니다')
+          .then(function (ok) { if (ok) typeSyncNote(edited); });
+      };
+      /* 2026-12-15 요청: 취소·노쇼로 바꿔 저장할 때도 매장 비밀번호 6자리를 확인합니다. */
+      if ((data.status === '취소' || data.status === '노쇼') && (!cur || cur.status !== data.status)) {
+        askPin({
+          title: data.status === '노쇼' ? '노쇼 처리 확인' : '예약 취소 확인',
+          message: (cur && cur.name ? cur.name + ' 님 ' : '') + mdWd(data.date) + ' ' + timeKo(data.time)
+            + ' 예약을 ' + data.status + '(으)로 저장합니다. 매장 비밀번호 6자리를 입력해 주세요.'
+        }).then(function (ok) {
+          if (ok) { doUpdate(); return; }
+          $('#form-error').textContent = '취소하지 않았습니다 · 상태는 원래대로입니다.';
+        });
+        return;
+      }
+      doUpdate();
       return;
     }
 
@@ -3118,18 +3270,39 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       .then(function (ok) { if (ok) typeSyncNote(rec); });
   }
 
+  /** 상태만 바꿔 저장하고 시트에 반영합니다. */
+  function applyStatusChange(id, next) {
+    var changed = null;
+    state.items = state.items.map(function (i) {
+      if (i.id !== id) return i;
+      changed = normalize(Object.assign({}, i, { status: next }));
+      return changed;
+    });
+    save();
+    renderAll();
+    toast(id + ' 상태를 ' + next + '(으)로 바꿨습니다.');
+    pushWrite('status', { id: id, status: next }, '상태 변경을 시트에 반영하지 못했습니다');
+  }
+
   function deleteCurrent() {
     if (state.mode === 'public') return;
     var it = state.items.filter(function (x) { return x.id === state.editingId; })[0];
     if (!it) return;
-    var extra = SYNC.mode === 'sync' ? '\n구글 시트 예약 대장에서도 함께 지워집니다.' : '';
-    if (!window.confirm(it.name + ' 님 ' + mdWd(it.date) + ' ' + timeKo(it.time) + ' 예약(' + it.id + ')을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.' + extra)) return;
-    state.items = state.items.filter(function (x) { return x.id !== it.id; });
-    save();
-    closeModal('modal');
-    renderAll();
-    toast('예약을 삭제했습니다.');
-    pushWrite('delete', { id: it.id }, '삭제를 시트에 반영하지 못했습니다');
+    var extra = SYNC.mode === 'sync' ? ' 구글 시트 예약 대장에서도 함께 지워집니다.' : '';
+    /* 2026-12-15 요청: 삭제도 매장 비밀번호 6자리를 확인합니다(지우면 되돌릴 수 없음). */
+    askPin({
+      title: '예약 삭제 확인',
+      message: it.name + ' 님 ' + mdWd(it.date) + ' ' + timeKo(it.time) + ' 예약(' + it.id + ')을 삭제합니다. '
+        + '삭제하면 되돌릴 수 없습니다.' + extra + ' 매장 비밀번호 6자리를 입력해 주세요.'
+    }).then(function (ok) {
+      if (!ok) { toast('삭제하지 않았습니다.'); return; }
+      state.items = state.items.filter(function (x) { return x.id !== it.id; });
+      save();
+      closeModal('modal');
+      renderAll();
+      toast('예약을 삭제했습니다.');
+      pushWrite('delete', { id: it.id }, '삭제를 시트에 반영하지 못했습니다');
+    });
   }
 
   /* ----------------------------- 백업 ----------------------------- */
@@ -3140,7 +3313,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
         kind: 'wagzag-booking-backup',
         v: 1,
         encrypted: true,
-        note: '와그자그 교동점 예약 보드 백업 · 매장 공용 4자리 PIN으로만 열립니다.',
+        note: '와그자그 교동점 예약 보드 백업 · 매장 공용 6자리 PIN으로만 열립니다.',
         exportedAt: new Date().toISOString(),
         enc: encrypt(state.pin, payload())
       };
@@ -3191,7 +3364,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   function codeWithPin() {
     if (!CODE) return '';
     var pin = String($('#sync-pin').value || '').trim() || String(state.pin || '');
-    if (!/^\d{4}$/.test(pin)) return CODE;
+    if (!PIN_RE.test(pin)) return CODE;
     return CODE.replace(PIN_PLACEHOLDER, "var DEFAULT_PIN = '" + pin + "';");
   }
 
@@ -3247,9 +3420,13 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       : '로컬 모드 (이 기기에만 저장)');
     var tsn = $('#type-support-note');
     if (tsn) {
-      var need = SYNC.mode === 'sync' && (!SYNC.typeSupport || !SYNC.rentalSupport);
+      var sheetSheets = !SYNC.typeSupport || !SYNC.rentalSupport;
+      var need = SYNC.mode === 'sync' && (sheetSheets || !SYNC.publicSupport);
+      var tips = [];
+      if (sheetSheets) tips.push('체험단 구분·대관 표시를 시트에 저장하려면 새 Code.gs(구분·대관 열 지원)로 다시 배포해 주세요.');
+      if (!SYNC.publicSupport) tips.push('보기 전용(?view=public) 링크가 4초마다 최신 현황으로 맞춰지려면 새 Code.gs(publicList 지원)로 다시 배포해 주세요.');
       tsn.hidden = !need;
-      tsn.textContent = need ? '체험단 구분·대관 표시를 시트에 저장하려면 새 Code.gs(구분·대관 열 지원)로 다시 배포해 주세요. 지금도 보드에는 그대로 표시됩니다.' : '';
+      tsn.textContent = need ? tips.join(' ') + ' 지금도 보드에는 그대로 표시됩니다.' : '';
     }
     fillCode();
     openModal('sync-modal');
@@ -3264,8 +3441,8 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       errEl.textContent = '웹앱 URL은 https:// 로 시작해야 합니다. (…/exec 주소)';
       return;
     }
-    if (!/^\d{4}$/.test(pin)) {
-      errEl.textContent = '연동 PIN은 숫자 4자리입니다. 비우면 보드 PIN을 씁니다.';
+    if (!PIN_RE.test(pin)) {
+      errEl.textContent = '연동 PIN은 숫자 6자리입니다. 비우면 보드 PIN을 씁니다.';
       return;
     }
     res.hidden = false;
@@ -3301,8 +3478,8 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       errEl.textContent = '웹앱 URL을 넣어 주세요. (https://script.google.com/macros/s/…/exec)';
       return;
     }
-    if (pin && !/^\d{4}$/.test(pin)) {
-      errEl.textContent = '연동 PIN은 숫자 4자리입니다. 비우면 보드 PIN을 씁니다.';
+    if (pin && !PIN_RE.test(pin)) {
+      errEl.textContent = '연동 PIN은 숫자 6자리입니다. 비우면 보드 PIN을 씁니다.';
       return;
     }
 
@@ -3385,24 +3562,59 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       var k = btn.getAttribute('data-key');
       if (k === 'clear') pinBuf = '';
       else if (k === 'back') pinBuf = pinBuf.slice(0, -1);
-      else if (/^\d$/.test(k) && pinBuf.length < 4) pinBuf += k;
+      else if (/^\d$/.test(k) && pinBuf.length < PIN_LEN) pinBuf += k;
       paintPin();
       setPinError('');
-      if (pinBuf.length === 4) attemptPin();
+      if (pinBuf.length === PIN_LEN) attemptPin();
     });
     document.addEventListener('keydown', function (ev) {
       if ($('#lock-screen').hidden) return;
-      if (/^\d$/.test(ev.key) && pinBuf.length < 4) {
+      if (/^\d$/.test(ev.key) && pinBuf.length < PIN_LEN) {
         pinBuf += ev.key;
         paintPin();
         setPinError('');
-        if (pinBuf.length === 4) attemptPin();
+        if (pinBuf.length === PIN_LEN) attemptPin();
       } else if (ev.key === 'Backspace') {
         pinBuf = pinBuf.slice(0, -1);
         paintPin();
       } else if (ev.key === 'Escape') {
         pinBuf = '';
         paintPin();
+      }
+    });
+
+    /* 예약 취소·삭제 확인용 비밀번호 키패드 (2026-12-15) */
+    var promptPad = $('#pin-confirm-keypad');
+    if (promptPad) {
+      promptPad.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-key]');
+        if (!btn || !PIN_PROMPT.open) return;
+        var k = btn.getAttribute('data-key');
+        if (k === 'clear') PIN_PROMPT.buf = '';
+        else if (k === 'back') PIN_PROMPT.buf = PIN_PROMPT.buf.slice(0, -1);
+        else if (/^\d$/.test(k) && PIN_PROMPT.buf.length < PIN_LEN) PIN_PROMPT.buf += k;
+        paintPromptPin();
+        $('#pin-confirm-error').textContent = '';
+        if (PIN_PROMPT.buf.length === PIN_LEN) submitPromptPin();
+      });
+    }
+    $$('[data-close="pin-modal"]').forEach(function (el) {
+      el.addEventListener('click', function () { if (PIN_PROMPT.open) closePromptPin(false); });
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (!PIN_PROMPT.open) return;
+      if (/^\d$/.test(ev.key) && PIN_PROMPT.buf.length < PIN_LEN) {
+        ev.preventDefault();
+        PIN_PROMPT.buf += ev.key;
+        paintPromptPin();
+        $('#pin-confirm-error').textContent = '';
+        if (PIN_PROMPT.buf.length === PIN_LEN) submitPromptPin();
+      } else if (ev.key === 'Backspace') {
+        ev.preventDefault();
+        PIN_PROMPT.buf = PIN_PROMPT.buf.slice(0, -1);
+        paintPromptPin();
+      } else if (ev.key === 'Escape') {
+        closePromptPin(false);
       }
     });
 
@@ -3566,23 +3778,30 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       renderAll();
     });
 
-    /* 카드 상태 변경 · 수정 */
+    /* 카드 상태 변경 · 수정
+       2026-12-15 요청: 취소·노쇼로 바꿀 때는 매장 비밀번호 6자리를 한 번 더 확인합니다. */
     $('#list').addEventListener('change', function (ev) {
       if (state.mode === 'public') return;
       var sel = ev.target.closest('[data-act="status"]');
       if (!sel) return;
       var id = sel.closest('.card').getAttribute('data-id');
       var next = sel.value;
-      var changed = null;
-      state.items = state.items.map(function (i) {
-        if (i.id !== id) return i;
-        changed = normalize(Object.assign({}, i, { status: next }));
-        return changed;
-      });
-      save();
-      renderAll();
-      toast(id + ' 상태를 ' + next + '(으)로 바꿨습니다.');
-      pushWrite('status', { id: id, status: next }, '상태 변경을 시트에 반영하지 못했습니다');
+      var cur = state.items.filter(function (i) { return i.id === id; })[0];
+      if (!cur) { renderList(); return; }
+      if (next === '취소' || next === '노쇼') {
+        sel.value = cur.status;            // 확인 전에는 화면도 되돌려 둡니다
+        askPin({
+          title: next === '노쇼' ? '노쇼 처리 확인' : '예약 취소 확인',
+          message: (cur.name || '') + ' 님 ' + mdWd(cur.date) + ' ' + timeKo(cur.time) + ' 예약(' + cur.id + ')을 '
+            + next + '(으)로 바꿉니다. 매장 비밀번호 6자리를 입력해 주세요.'
+        }).then(function (ok) {
+          if (ok) { applyStatusChange(id, next); return; }
+          toast('변경하지 않았습니다 · 원래 상태 그대로입니다.');
+          renderList();
+        });
+        return;
+      }
+      applyStatusChange(id, next);
     });
     $('#list').addEventListener('click', function (ev) {
       if (state.mode === 'public') return;
@@ -3597,9 +3816,11 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
+        if (PIN_PROMPT.open) closePromptPin(false);
         closeModal('modal');
         closeModal('data-modal');
         closeModal('sync-modal');
+        closeModal('pin-modal');
       }
     });
     $('#form').addEventListener('submit', submitForm);
