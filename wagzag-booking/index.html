@@ -1620,7 +1620,7 @@ body.public-mode .topbar .brand-text{display:none}
     </div>
     <div class="sheet-body">
       <p class="data-note" id="sync-help">
-        구글 시트 예약 대장과 이 보드를 연결하면 <b>직원 폰·시트가 1.5초 간격으로 같은 내용</b>으로 맞춰집니다(화면을 보는 동안만 · 응답 시간 포함 3~4초 안팔).<br>
+        구글 시트 예약 대장과 이 보드를 연결하면 <b>직원 폰·시트가 실시간으로 같은 내용</b>이 됩니다. Supabase Realtime 이 연결되면 <b>0.5초 이내</b>에, 연결 전에는 1.5초 간격(응답 포함 3~4초)으로 맞춰집니다(화면을 보는 동안만).<br>
         <b>①</b> 시트 → 확장 프로그램 → Apps Script → 아래 <b>코드 복사</b>를 붙여넣고 저장<br>
         <b>②</b> 배포 → 새 배포 → 웹 앱 (실행: 나 · 액세스: 모든 사용자) → URL 복사<br>
         <b>③</b> 아래에 URL 붙여넣기 → 연결 테스트 → 저장
@@ -1661,7 +1661,7 @@ body.public-mode .topbar .brand-text{display:none}
 </div>
 
 <script>
-window.WZ_CONFIG = {"store": "와그자그 교동점", "groupMin": 8, "sheetUrl": "https://docs.google.com/spreadsheets/d/1Chr5PJOeyTNrElEhl3wHCKer6TO6RuuAJVPt2ty55Fs/edit", "syncEndpoint": "https://script.google.com/macros/s/AKfycbw9vEanM-0H0P4q-D1LwBSerSDnURkm_oXPk_4gjdWzbBHGvzVUnn0UFXuLw1PouhrQkg/exec", "syncVersion": "1.0", "supabaseUrl": "", "supabaseAnonKey": ""};
+window.WZ_CONFIG = {"store": "와그자그 교동점", "groupMin": 8, "sheetUrl": "https://docs.google.com/spreadsheets/d/1Chr5PJOeyTNrElEhl3wHCKer6TO6RuuAJVPt2ty55Fs/edit", "syncEndpoint": "https://script.google.com/macros/s/AKfycbw9vEanM-0H0P4q-D1LwBSerSDnURkm_oXPk_4gjdWzbBHGvzVUnn0UFXuLw1PouhrQkg/exec", "syncVersion": "1.0", "supabaseUrl": "https://gbuhsjevgvtbxnmwuidn.supabase.co", "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdidWhzamV2Z3Z0YnhubXd1aWRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODk5MDgsImV4cCI6MjExMjk2NTkwOH0.NfqSo3dFYvIS_XiSSh1dXVgaKEl7Ax8j_3q9kQl6rTU"};
 
 </script>
 <script>
@@ -3184,6 +3184,11 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
         return;
       }
       if (msg.event === 'postgres_changes') { sbOnChange(msg.payload); return; }
+      if (msg.event === 'broadcast') {
+        var bpay = msg.payload && msg.payload.payload !== undefined ? msg.payload.payload : msg.payload;
+        sbOnBroadcast(bpay);
+        return;
+      }
       if (msg.event === 'phx_error' || msg.event === 'phx_close') { sbFail(ep, 'Realtime 연결 끊김'); return; }
     };
     ws.onclose = function () { if (ep === SB.epoch) sbFail(ep, 'Realtime 연결 닫힘'); };
@@ -3195,7 +3200,8 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     }, 25000);
   }
 
-  /** Phoenix 채널 join — postgres_changes 구독을 함께 보냅니다. */
+  /** Phoenix 채널 join — postgres_changes 구독을 함께 보냅니다.
+      관리자 채널은 private(Realtime Authorization: realtime.messages RLS = wz_is_admin()) 로 보호됩니다. */
   function sbJoin(ep) {
     var topic = SB.publicMode ? 'realtime:wagzag-public' : 'realtime:wagzag-admin';
     var changes = SB.publicMode
@@ -3207,7 +3213,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     sbSend({
       topic: topic, event: 'phx_join',
       payload: {
-        config: { broadcast: { ack: false, self: false }, presence: { key: '' }, postgres_changes: changes, private: false },
+        config: { broadcast: { ack: false, self: false }, presence: { key: '' }, postgres_changes: changes, private: !SB.publicMode },
         access_token: SB.publicMode ? SB.key : SB.token
       },
       ref: SB.joinRef, join_ref: SB.joinRef
@@ -3304,7 +3310,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   function sbApplyBooking(data) {
     if (state.mode !== 'admin') return;
     var ev = String(data.eventType || data.type || '').toUpperCase();
-    var row = data.new || {}, old = data.old || {};
+    var row = data.record || data.new || {}, old = data.old_record || data.old || {};
     if (ev === 'DELETE') {
       var id = String(old.id || '');
       if (!id) return;
@@ -3326,7 +3332,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   function sbApplyInquiry(data) {
     if (state.mode !== 'admin') return;
     var ev = String(data.eventType || data.type || '').toUpperCase();
-    var row = data.new || {}, old = data.old || {};
+    var row = data.record || data.new || {}, old = data.old_record || data.old || {};
     if (ev === 'DELETE') {
       INQ.items = INQ.items.filter(function (q) { return q.id !== String(old.id || ''); });
       renderInquiries();
@@ -3346,7 +3352,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     if (state.mode !== 'public') return;
     if (!PUB._sbReady) { sbFetchPublic(SB.epoch); return; }   // 첫 실시간 이벤트면 기준 목록부터 받아 맞춥니다
     var ev = String(data.eventType || data.type || '').toUpperCase();
-    var row = data.new || {}, old = data.old || {};
+    var row = data.record || data.new || {}, old = data.old_record || data.old || {};
     if (ev === 'DELETE') {
       PUB.items = PUB.items.filter(function (x) { return x._id !== String(old.id || ''); });
     } else {
@@ -3376,6 +3382,67 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     if (table === 'bookings') sbApplyBooking(data);
     else if (table === 'inquiries') sbApplyInquiry(data);
     else if (table === 'public_bookings') sbApplyPublic(data);
+    renderSyncBar(); updateDataFoot();
+  }
+
+  /* ───── 초저지연 Broadcast (postgres_changes 보다 빠른 0.5초 이내 전달 경로) ─────
+     쓰기 기기가 RPC 성공 직후 바뀐 행을 채널로 바로 쏩니다.
+     · 관리자 채널(private): RLS(wz_is_admin) 로 보호 — 전체 행
+     · 손님 채널: **가린 값만** (이름 이** · 연락처 010-****-****) — 취소·노쇼면 삭제 신호
+     postgres_changes 는 그대로 구독하므로, 브로드캐스트를 놓쳐도 잠시 뒤 자동으로 맞습니다. */
+  function sbBroadcastAdmin(payload) {
+    if (!sbAdminOnline() || !SB.topic) return;
+    sbSend({
+      topic: SB.topic, event: 'broadcast',
+      payload: { type: 'broadcast', event: 'change', payload: payload },
+      ref: String(++SB.refSeq)
+    });
+  }
+
+  function sbBroadcastPublic(payload) {
+    if (!SB.enabled) return;
+    sbFetch('/realtime/v1/api/broadcast', {
+      method: 'POST',
+      headers: sbHeaders(SB.token || SB.key),
+      body: { messages: [{ topic: 'wagzag-public', event: 'change', payload: payload, private: false }] }
+    }).catch(function () {});
+  }
+
+  function sbPublicPayloadFromRow(row) {
+    if (!row || !row.id) return null;
+    var type = normType(row.type);
+    var status = String(row.status || '');
+    if (status === '취소' || status === '노쇼') {
+      return { table: 'public_bookings', action: 'delete', id: row.id };
+    }
+    return {
+      table: 'public_bookings', action: 'upsert', id: row.id,
+      record: {
+        id: row.id, date: String(row.date || '').slice(0, 10), time: normTime(row.time),
+        party: num(row.party) || 1, name: maskName(row.name), phone: maskPhone(row.phone),
+        status: status === '방문완료' ? '방문완료' : '예약확정', type: type,
+        rental: type === TYPE_EXP ? '' : (normRental(row.rental, type) ? RENTAL : '')
+      }
+    };
+  }
+
+  function sbOnBroadcast(p) {
+    if (!p || typeof p !== 'object') return;
+    SB.lastEventAt = Date.now();
+    if (SB.publicMode) {
+      if (p.table !== 'public_bookings') return;
+      if (p.action === 'resync') { sbFetchPublic(SB.epoch); return; }
+      if (!PUB._sbReady) { sbFetchPublic(SB.epoch); return; }
+      sbApplyPublic({ type: p.action === 'delete' ? 'DELETE' : 'UPDATE', record: p.record || {}, old_record: { id: p.id } });
+    } else {
+      if (p.action === 'resync') { sbFetchAdmin(SB.epoch).catch(function () {}); return; }
+      if (p.table === 'bookings') {
+        if (p.action === 'delete') sbApplyBooking({ type: 'DELETE', old_record: { id: p.id } });
+        else sbApplyBooking({ type: 'UPDATE', record: p.record || {} });
+      } else if (p.table === 'inquiries') {
+        sbApplyInquiry({ type: 'DELETE', old_record: { id: p.id } });
+      }
+    }
     renderSyncBar(); updateDataFoot();
   }
 
@@ -3437,6 +3504,23 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   function sbPushWrite(action, data) {
     if (!SB.enabled || !SB.admin || !SB.token || state.mode !== 'admin') return Promise.resolve(false);
     SB.lastWriteAt = Date.now();
+    /* ① 낙관적 Broadcast — RPC 왕복을 기다리지 않고 바뀐 내용을 바로 쏩니다(0.5초 이내).
+         RPC 가 실패하면 아래 resync 로 다른 기기를 다시 맞춥니다. */
+    if (action === 'delete') {
+      sbBroadcastAdmin({ table: 'bookings', action: 'delete', id: data.id });
+      sbBroadcastPublic({ table: 'public_bookings', action: 'delete', id: data.id });
+    } else if (action === 'inquiryStatus') {
+      sbBroadcastAdmin({ table: 'inquiries', action: 'remove', id: data.id });
+    } else {
+      var row = (action === 'add' || action === 'update') ? data.item
+        : state.items.filter(function (i) { return i.id === data.id; })[0];
+      if (row) {
+        var rec = sbOutItem(row);
+        rec.created_at = row.createdAt || '';
+        sbBroadcastAdmin({ table: 'bookings', action: 'upsert', record: rec });
+        sbBroadcastPublic(sbPublicPayloadFromRow(rec));
+      }
+    }
     var call;
     if (action === 'add') call = sbRpc('wz_write_add', { p_item: sbOutItem(data.item) });
     else if (action === 'update') call = sbRpc('wz_write_update', { p_item: sbOutItem(data.item) });
@@ -3444,17 +3528,26 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     else if (action === 'delete') call = sbRpc('wz_write_delete', { p_id: data.id });
     else if (action === 'inquiryStatus') call = sbRpc('wz_inquiry_status', { p_id: data.id, p_status: data.status });
     else return Promise.resolve(false);
+    function sbResyncAfterFail() {
+      if (action === 'inquiryStatus') { sbBroadcastAdmin({ table: 'inquiries', action: 'resync' }); return; }
+      sbBroadcastAdmin({ table: 'bookings', action: 'resync' });
+      sbBroadcastPublic({ table: 'public_bookings', action: 'resync' });
+    }
     return call.then(function (r) {
-      if (!r || r.ok !== true) return false;
+      if (!r || r.ok !== true) { sbResyncAfterFail(); return false; }
       if (action === 'add' && r.item && r.item.id && data.item && r.item.id !== data.item.id) {
         var oldId = data.item.id, newId = r.item.id;
         state.items = state.items.map(function (i) {
           return i.id === oldId ? normalize(Object.assign({}, i, { id: newId })) : i;
         });
         save(true); renderAll();
+        sbBroadcastAdmin({ table: 'bookings', action: 'delete', id: oldId });
+        sbBroadcastPublic({ table: 'public_bookings', action: 'delete', id: oldId });
+        sbBroadcastAdmin({ table: 'bookings', action: 'upsert', record: r.item });
+        sbBroadcastPublic(sbPublicPayloadFromRow(r.item));
       }
       return true;
-    }).catch(function () { return false; });
+    }).catch(function () { sbResyncAfterFail(); return false; });
   }
   function sbOutItem(it) {
     it = it || {};
