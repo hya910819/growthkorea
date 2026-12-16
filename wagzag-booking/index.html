@@ -1661,7 +1661,7 @@ body.public-mode .topbar .brand-text{display:none}
 </div>
 
 <script>
-window.WZ_CONFIG = {"store": "와그자그 교동점", "groupMin": 8, "sheetUrl": "https://docs.google.com/spreadsheets/d/1Chr5PJOeyTNrElEhl3wHCKer6TO6RuuAJVPt2ty55Fs/edit", "syncEndpoint": "https://script.google.com/macros/s/AKfycbw9vEanM-0H0P4q-D1LwBSerSDnURkm_oXPk_4gjdWzbBHGvzVUnn0UFXuLw1PouhrQkg/exec", "syncVersion": "1.0"};
+window.WZ_CONFIG = {"store": "와그자그 교동점", "groupMin": 8, "sheetUrl": "https://docs.google.com/spreadsheets/d/1Chr5PJOeyTNrElEhl3wHCKer6TO6RuuAJVPt2ty55Fs/edit", "syncEndpoint": "https://script.google.com/macros/s/AKfycbw9vEanM-0H0P4q-D1LwBSerSDnURkm_oXPk_4gjdWzbBHGvzVUnn0UFXuLw1PouhrQkg/exec", "syncVersion": "1.0", "supabaseUrl": "", "supabaseAnonKey": ""};
 
 </script>
 <script>
@@ -2504,7 +2504,9 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var el = $('#data-foot');
     if (!el) return;
     var tail = SYNC.mode === 'sync'
-      ? '구글 시트 연동 중 · ' + (SYNC.lastAt ? '마지막 동기화 ' + agoText(SYNC.lastAt) : '아직 동기화 전')
+      ? ((SB.enabled && SB.admin && SB.status === 'online')
+          ? 'Supabase 실시간 연동 중 · ' + (SB.lastEventAt ? '마지막 반영 ' + agoText(SB.lastEventAt) : '연결됨')
+          : '구글 시트 연동 중 · ' + (SYNC.lastAt ? '마지막 동기화 ' + agoText(SYNC.lastAt) : '아직 동기화 전'))
       : '이 기기에만 저장 · 마지막 저장 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
     el.textContent = '저장된 예약 ' + state.items.length + '팀 · ' + tail;
   }
@@ -2761,6 +2763,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     SYNC.busy = true;
     SYNC.status = 'syncing';
     renderSyncBar();
+    var startedAt = Date.now();
     return api('list').then(function (out) {
       SYNC.busy = false;
       var det = detectSupport(out);
@@ -2768,12 +2771,22 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       SYNC.authorSupport = det.benefit;
       SYNC.rentalSupport = det.rental;
       SYNC.publicSupport = det.public;
-      applyServerItems(out.items || [], out);
+      SYNC.lastItems = out.items || [];
+      SYNC.lastInquiries = out.inquiries || [];
+      /* 받는 사이 Supabase 실시간 변경이 먼저 들어왔으면 이 시트 응답은 낡은 것이라 덮지 않습니다. */
+      var stale = SB.enabled && SB.admin && SB.lastEventAt > startedAt;
+      if (!stale) {
+        applyServerItems(out.items || [], out);
+      }
       SYNC.status = 'online';
       SYNC.error = '';
       SYNC.lastAt = Date.now();
       renderSyncBar();
       updateDataFoot();
+      /* 구글 시트가 원본 — 받은 목록을 Supabase 로 맞춰 시트 수동 수정도 모든 기기에 실시간으로 퍼지게 */
+      if (!stale && SB.enabled && SB.admin && SB.token) {
+        sbSyncFromSheet(out.items || [], out.inquiries || []);
+      }
       runQueuedSync();
       return true;
     }).catch(function (err) {
@@ -2810,17 +2823,27 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     return true;
   }
 
-  /** 쓰기 1건을 시트로 보내고, 성공하면 목록을 다시 받아옵니다. */
+  /** 쓰기 1건을 시트로 보내고, 성공하면 목록을 다시 받아옵니다.
+      Supabase Realtime 이 연결돼 있으면 **Supabase 에도 먼저 기록**해 다른 기기에 0.5초 이내 전파합니다. */
   function pushWrite(action, data, failMsg) {
     if (state.mode === 'public') return Promise.resolve(false);   // 보기 전용은 시트에 쓰지 않습니다
     if (SYNC.mode !== 'sync') return Promise.resolve(false);
+    var sbP = sbPushWrite(action, data);
     return api(action, data).then(function () {
-      return refreshSync({ force: true });
+      return sbP.then(function () { return refreshSync({ force: true }); }).then(function () { return true; });
     }).catch(function (err) {
-      setSyncError(err);
-      updateDataFoot();
-      toast((failMsg || '시트에 저장하지 못했습니다') + ' · 이 기기에만 저장');
-      return false;
+      return sbP.then(function (sbOk) {
+        if (sbOk) {
+          /* 구글 시트에는 못 남겼지만 Supabase 로는 실시간 반영된 경우 */
+          toast((failMsg || '구글 시트에 저장하지 못했습니다').replace('시트에 저장하지 못했습니다', '구글 시트에는 저장하지 못했지만 실시간으로는 반영됐습니다'));
+          updateDataFoot();
+          return true;
+        }
+        setSyncError(err);
+        updateDataFoot();
+        toast((failMsg || '시트에 저장하지 못했습니다') + ' · 이 기기에만 저장');
+        return false;
+      });
     });
   }
 
@@ -2875,10 +2898,12 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var isPublic = state.mode === 'public';
     var st = SYNC.mode === 'local' ? 'local' : SYNC.status;
     if (SYNC.mode === 'sync' && SYNC.status === 'idle') st = 'syncing';
-    /* 오류 뒤 1.5초 재시도 중(syncing + SYNC.error)에는 '실시간'으로 보이지 않게 */
-    var adminLive = !isPublic && SYNC.mode === 'sync' && st !== 'error' && st !== 'local'
-      && !(st === 'syncing' && SYNC.error);
-    var adminState = (st === 'syncing' && !SYNC.lastAt) ? 'syncing' : 'online';
+    var sbAdminOn = SB.enabled && SB.admin && SB.status === 'online';
+    /* 오류 뒤 1.5초 재시도 중(syncing + SYNC.error)에는 '실시간'으로 보이지 않게 — 단 Supabase 실시간이 붙어 있으면 실시간 */
+    var adminLive = !isPublic && ((SYNC.mode === 'sync' && st !== 'error' && st !== 'local'
+      && !(st === 'syncing' && SYNC.error)) || sbAdminOn);
+    var adminState = sbAdminOn ? 'online' : ((st === 'syncing' && !SYNC.lastAt) ? 'syncing' : 'online');
+    if (isPublic && SB.enabled && SB.publicMode && SB.status === 'online') PUB.live = true;
 
     var badge = $('#live-badge');
     if (badge) {
@@ -2895,7 +2920,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var lock = $('#lock-live');
     if (lock) {
       lock.hidden = isPublic || SYNC.mode !== 'sync';
-      var lockErr = SYNC.status === 'error';
+      var lockErr = SYNC.status === 'error' && !sbAdminOn;
       lock.setAttribute('data-state', lockErr ? 'error' : 'online');
       var lockTxt = $('#lock-live-text');
       if (lockTxt) lockTxt.textContent = lockErr ? '실시간 연동 오류' : '실시간 연동';
@@ -2907,29 +2932,62 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     if (!bar) return;
     var st = SYNC.mode === 'local' ? 'local' : SYNC.status;
     if (SYNC.mode === 'sync' && SYNC.status === 'idle') st = 'syncing';
+    var sbOn = SB.enabled && SB.admin && SB.status === 'online';
+    if (sbOn) st = 'online';
     bar.setAttribute('data-state', st);
 
     var label = $('#sync-label'), meta = $('#sync-meta');
-    if (st === 'local') {
-      label.textContent = '연동 대기 · 로컬 모드';
-      meta.textContent = '이 기기에만 저장 · 연동 설정에서 시트 연결';
-    } else if (st === 'syncing' && SYNC.error) {
-      /* 오류 뒤 재시도 중 — 1.5초 순차 동기화로 자주 재시도하므로, 결과가 나올 때까지
-         '실시간 연동됨'으로 깜박이지 않고 오류 표시를 유지합니다. */
-      label.textContent = '연동 오류 · 로컬 저장';
-      meta.textContent = SYNC.error;
-    } else if (st === 'syncing') {
-      if (SYNC.lastAt) {
-        /* 1.5초 순차 폴링 중에는 배지가 '동기화 중'으로 깜박이지 않게 그대로 '실시간 연동됨'을 유지합니다. */
+    if (!SB.enabled) {
+      /* ── Supabase 설정 없는 모드: 기존 구글 시트 1.5초 순차 폴링 그대로 ── */
+      if (st === 'local') {
+        label.textContent = '연동 대기 · 로컬 모드';
+        meta.textContent = '이 기기에만 저장 · 연동 설정에서 시트 연결';
+      } else if (st === 'syncing' && SYNC.error) {
+        label.textContent = '연동 오류 · 로컬 저장';
+        meta.textContent = SYNC.error;
+      } else if (st === 'syncing') {
+        if (SYNC.lastAt) {
+          label.textContent = '실시간 연동됨';
+          meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC_TEXT + '초';
+        } else {
+          label.textContent = '동기화 중…';
+          meta.textContent = '구글 시트에서 불러오는 중';
+        }
+      } else if (st === 'online') {
         label.textContent = '실시간 연동됨';
         meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC_TEXT + '초';
       } else {
-        label.textContent = '동기화 중…';
-        meta.textContent = '구글 시트에서 불러오는 중';
+        label.textContent = '연동 오류 · 로컬 저장';
+        meta.textContent = SYNC.error || '시트에 연결하지 못했습니다';
       }
-    } else if (st === 'online') {
+    } else if (st === 'local') {
+      label.textContent = '연동 대기 · 로컬 모드';
+      meta.textContent = '이 기기에만 저장 · 연동 설정에서 시트 연결';
+    } else if (sbOn) {
+      var lat = (SB.lastLatencyMs != null && SB.lastLatencyMs >= 0) ? ' · ' + Math.round(SB.lastLatencyMs) + 'ms' : '';
       label.textContent = '실시간 연동됨';
-      meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC_TEXT + '초';
+      meta.textContent = 'Supabase 실시간 · 0.5초 이내 반영' + lat
+        + (SB.lastEventAt ? ' · 마지막 반영 ' + agoText(SB.lastEventAt) : '');
+    } else if (SB.admin && SB.status === 'connecting') {
+      label.textContent = (SYNC.lastAt && st !== 'error') ? '실시간 연동됨' : '실시간 연결 중…';
+      meta.textContent = 'Supabase 실시간 연결 · 구글 시트 확인 중';
+    } else if (SB.admin && SB.status === 'error') {
+      if (st === 'online' || (st === 'syncing' && SYNC.lastAt)) {
+        label.textContent = '실시간 연동됨';
+        meta.textContent = '구글 시트 자동 ' + SYNC_SEC_TEXT + '초 · Supabase 재연결 중';
+      } else {
+        label.textContent = '연동 오류 · 로컬 저장';
+        meta.textContent = SYNC.error || '시트에 연결하지 못했습니다';
+      }
+    } else if (st === 'syncing' && SYNC.error) {
+      label.textContent = '연동 오류 · 로컬 저장';
+      meta.textContent = SYNC.error;
+    } else if (st === 'online' || (st === 'syncing' && SYNC.lastAt)) {
+      label.textContent = '실시간 연동됨';
+      meta.textContent = '마지막 동기화 ' + (SYNC.lastAt ? agoText(SYNC.lastAt) : '-') + ' · 자동 ' + SYNC_SEC_TEXT + '초';
+    } else if (st === 'syncing') {
+      label.textContent = '동기화 중…';
+      meta.textContent = '구글 시트에서 불러오는 중';
     } else {
       label.textContent = '연동 오류 · 로컬 저장';
       meta.textContent = SYNC.error || '시트에 연결하지 못했습니다';
@@ -2947,8 +3005,469 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var el = $('#foot-note');
     if (!el) return;
     el.innerHTML = SYNC.mode === 'sync'
-      ? '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 예약은 <b>구글 시트 예약 대장</b>에 저장되고, 직원 폰 모두에 <b>' + SYNC_SEC_TEXT + '초 간격으로 자동 반영</b>됩니다(화면을 보는 동안).'
+      ? (SB.enabled
+        ? '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 예약은 <b>구글 시트 예약 대장</b>에 저장되고, 직원 폰 모두에 <b>Supabase 실시간(0.5초 이내)</b>으로 반영됩니다.'
+        : '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 예약은 <b>구글 시트 예약 대장</b>에 저장되고, 직원 폰 모두에 <b>' + SYNC_SEC_TEXT + '초 간격으로 자동 반영</b>됩니다(화면을 보는 동안).')
       : '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 입력한 예약은 <b>이 기기 브라우저에만</b> 저장됩니다. 여러 직원이 같은 내용을 보려면 <b>시트 연동</b>을 켜거나 <b>백업</b> 파일을 주고받으세요.';
+  }
+
+  /* ==================== Supabase Realtime — 초고속 실시간 동기화 (2026-12-16) ====================
+     요청: "와그자그 예약 보드에 Supabase Realtime 을 연결해 0.5초 이내 실시간 푸시 동기화"
+     · 구글 시트(Apps Script)는 예약 대장(원본 기록)으로 그대로 쓰고,
+       바뀐 내용은 Supabase Realtime WebSocket(postgres_changes)으로 모든 기기에 즉시 밀어 줍니다.
+     · 관리자: 익명 로그인 → RPC wz_authorize(PIN) → RLS(wz_is_admin()) 로 보호된 bookings·inquiries 구독
+     · 손님(?view=public): public_bookings(가린 이름·연락처, 취소·노쇼 제외)만 구독
+     · anon(public) 키만 config.js 에 들어갑니다. 토큰은 메모리에만 있고 잠그면 버립니다. */
+  var SB = {
+    url: String(CFG.supabaseUrl || '').trim().replace(/\/+$/, ''),
+    key: String(CFG.supabaseAnonKey || '').trim(),
+    enabled: false,
+    status: 'off',        // 'off' | 'connecting' | 'online' | 'error'
+    admin: false,         // 관리자 채널(bookings·inquiries) 구독 중
+    publicMode: false,    // 손님 현황(public_bookings) 구독 중
+    ws: null, wsOpen: false, joined: false,
+    topic: '', joinRef: '', refSeq: 0,
+    token: '', expiresAt: 0, uid: '',
+    hbTimer: null, retryTimer: null, reconcileTimer: null, retryMs: 800,
+    epoch: 0, syncing: false, autoFallback: false,
+    lastEventAt: 0, lastLatencyMs: null, lastWriteAt: 0, onlineAt: 0, failReason: ''
+  };
+  SB.enabled = !!(SB.url && SB.key && typeof WebSocket === 'function' && typeof fetch === 'function'
+    && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SB.url));
+  var SB_RECONCILE_MS = 15000;   // Supabase 실시간이 담당하므로 구글 시트 확인은 천천히(수동 수정·누락분만)
+
+  function sbErr(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
+  function sbAdminOnline() { return SB.enabled && SB.admin && SB.status === 'online'; }
+
+  function sbHeaders(token) {
+    return {
+      'apikey': SB.key,
+      'Authorization': 'Bearer ' + (token === undefined ? SB.key : token),
+      'Content-Type': 'application/json'
+    };
+  }
+
+  function sbFetch(path, opt) {
+    opt = opt || {};
+    var init = { method: opt.method || 'GET', headers: opt.headers || sbHeaders(opt.token), cache: 'no-store', credentials: 'omit' };
+    if (opt.body !== undefined) init.body = JSON.stringify(opt.body);
+    return fetch(SB.url + path, init).then(function (res) {
+      return res.text().then(function (t) {
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+        return { ok: res.ok, status: res.status, data: data, text: t };
+      });
+    });
+  }
+
+  function sbRpc(fn, args, token) {
+    return sbFetch('/rest/v1/rpc/' + fn, {
+      method: 'POST', body: args || {},
+      headers: sbHeaders(token === undefined ? SB.token : token)
+    }).then(function (r) {
+      if (!r.ok) {
+        var m = (r.data && (r.data.message || r.data.msg || r.data.error_description || r.data.error)) || ('Supabase 오류 (' + r.status + ')');
+        throw sbErr('rpc', m);
+      }
+      return r.data;
+    });
+  }
+
+  /** 익명 로그인 — PIN 통과 뒤 RLS 로 보호된 행을 받을 수 있는 짧은 세션(메모리에만 보관). */
+  function sbSignInAnon() {
+    return sbFetch('/auth/v1/signup', {
+      method: 'POST',
+      headers: { 'apikey': SB.key, 'Content-Type': 'application/json' },
+      body: { data: {}, gotrue_meta_security: {} }
+    }).then(function (r) {
+      var d = r.data || {};
+      if (!r.ok || !d.access_token) {
+        throw sbErr('auth', (d.msg || d.message || d.error_description || d.error) || '익명 로그인 실패');
+      }
+      SB.token = d.access_token;
+      SB.expiresAt = Date.now() + ((Number(d.expires_in) || 3600) * 1000) - 60000;
+      SB.uid = (d.user && d.user.id) || '';
+      return d;
+    });
+  }
+
+  function sbClearTimers() {
+    if (SB.hbTimer) { clearInterval(SB.hbTimer); SB.hbTimer = null; }
+    if (SB.retryTimer) { clearTimeout(SB.retryTimer); SB.retryTimer = null; }
+    if (SB.reconcileTimer) { clearInterval(SB.reconcileTimer); SB.reconcileTimer = null; }
+  }
+
+  function sbResetConn() {
+    SB.epoch++;
+    sbClearTimers();
+    if (SB.ws) {
+      var w = SB.ws; SB.ws = null;
+      w.onopen = w.onmessage = w.onclose = w.onerror = null;
+      try { w.close(); } catch (e) {}
+    }
+    SB.wsOpen = false; SB.joined = false; SB.topic = ''; SB.joinRef = '';
+    stopSheetReconcile();
+  }
+
+  function sbStopAll() {
+    sbResetConn();
+    SB.status = 'off'; SB.admin = false; SB.publicMode = false;
+    SB.token = ''; SB.expiresAt = 0; SB.uid = '';
+    SB.lastLatencyMs = null; SB.failReason = ''; SB.autoFallback = false; SB.syncing = false;
+    PUB.realtime = false; PUB._sbReady = false;
+    renderSyncBar(); renderLiveBadge();
+  }
+
+  /** 관리자 실시간 시작 — 익명 로그인 → PIN 승인 → WebSocket 구독 → 최신 목록 받기 */
+  function sbStartAdmin() {
+    if (!SB.enabled || state.mode !== 'admin' || !state.pin) return;
+    sbResetConn();
+    SB.admin = true; SB.publicMode = false;
+    SB.status = 'connecting'; SB.failReason = ''; SB.retryMs = 800;
+    var ep = SB.epoch;
+    renderSyncBar(); renderLiveBadge();
+    sbSignInAnon().then(function () {
+      if (ep !== SB.epoch) return null;
+      return sbRpc('wz_authorize', { p_pin: state.pin });
+    }).then(function (r) {
+      if (ep !== SB.epoch || !r) return;
+      if (r.ok !== true) throw sbErr('unauthorized', 'PIN 인증에 실패했습니다.');
+      sbOpenWS(ep);
+      sbFetchAdmin(ep).catch(function () {});
+      /* 첫 연결이면 구글 시트 목록을 Supabase 로 밀어 넣어 맞춥니다(기존 예약 유지). */
+      if (SYNC.lastAt) sbSyncFromSheet(SYNC.lastItems || [], SYNC.lastInquiries || []);
+    }).catch(function (err) {
+      if (ep !== SB.epoch) return;
+      sbFail(ep, (err && err.message) || '연결 실패');
+    });
+  }
+
+  /** 손님 보기 전용 실시간 시작 — PIN 없이 public_bookings 만 */
+  function sbStartPublic() {
+    if (!SB.enabled || state.mode !== 'public') return;
+    sbResetConn();
+    SB.admin = false; SB.publicMode = true;
+    SB.status = 'connecting'; SB.failReason = ''; SB.retryMs = 800;
+    var ep = SB.epoch;
+    renderLiveBadge();
+    sbFetchPublic(ep);
+    sbOpenWS(ep);
+  }
+
+  function sbSend(obj) {
+    if (!SB.ws || SB.ws.readyState !== 1) return false;
+    try { SB.ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+
+  function sbOpenWS(ep) {
+    var wsUrl = SB.url.replace(/^http/i, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB.key) + '&vsn=1.0.0';
+    var ws;
+    try { ws = new WebSocket(wsUrl); } catch (e) { sbFail(ep, 'WebSocket 연결 실패'); return; }
+    SB.ws = ws; SB.wsOpen = false; SB.joined = false;
+    ws.onopen = function () {
+      if (ep !== SB.epoch) { try { ws.close(); } catch (e) {} return; }
+      SB.wsOpen = true;
+      sbJoin(ep);
+    };
+    ws.onmessage = function (ev) {
+      if (ep !== SB.epoch) return;
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (!msg || !msg.event) return;
+      if (msg.event === 'phx_reply' && SB.joinRef && String(msg.ref) === SB.joinRef
+          && String(msg.topic || '').indexOf('realtime:') === 0) {
+        if (msg.payload && msg.payload.status === 'ok') sbJoined(ep);
+        else {
+          var why = (msg.payload && msg.payload.response && (msg.payload.response.reason || msg.payload.response.message)) || (msg.payload && msg.payload.status) || 'error';
+          sbFail(ep, 'Realtime 구독 거부 (' + why + ')');
+        }
+        return;
+      }
+      if (msg.event === 'postgres_changes') { sbOnChange(msg.payload); return; }
+      if (msg.event === 'phx_error' || msg.event === 'phx_close') { sbFail(ep, 'Realtime 연결 끊김'); return; }
+    };
+    ws.onclose = function () { if (ep === SB.epoch) sbFail(ep, 'Realtime 연결 닫힘'); };
+    ws.onerror = function () { if (ep === SB.epoch) sbFail(ep, 'Realtime 연결 오류'); };
+    if (SB.hbTimer) clearInterval(SB.hbTimer);
+    SB.hbTimer = setInterval(function () {
+      if (ep !== SB.epoch || !SB.ws || SB.ws.readyState !== 1) return;
+      sbSend({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++SB.refSeq) });
+    }, 25000);
+  }
+
+  /** Phoenix 채널 join — postgres_changes 구독을 함께 보냅니다. */
+  function sbJoin(ep) {
+    var topic = SB.publicMode ? 'realtime:wagzag-public' : 'realtime:wagzag-admin';
+    var changes = SB.publicMode
+      ? [{ event: '*', schema: 'public', table: 'public_bookings' }]
+      : [{ event: '*', schema: 'public', table: 'bookings' },
+         { event: '*', schema: 'public', table: 'inquiries' }];
+    SB.topic = topic;
+    SB.joinRef = String(++SB.refSeq);
+    sbSend({
+      topic: topic, event: 'phx_join',
+      payload: {
+        config: { broadcast: { ack: false, self: false }, presence: { key: '' }, postgres_changes: changes, private: false },
+        access_token: SB.publicMode ? SB.key : SB.token
+      },
+      ref: SB.joinRef, join_ref: SB.joinRef
+    });
+  }
+
+  function sbJoined(ep) {
+    if (ep !== SB.epoch) return;
+    SB.joined = true; SB.status = 'online'; SB.onlineAt = Date.now();
+    SB.retryMs = 800; SB.failReason = ''; SB.autoFallback = false;
+    if (SB.publicMode) {
+      PUB.live = true; PUB.realtime = true; PUB.lastAt = Date.now();
+      renderPublicFresh();
+    } else {
+      /* 실시간이 붙으면 1.5초 시트 폴링은 멈추고, 구글 시트는 15초마다 천천히 확인만 합니다. */
+      stopAutoSync();
+      startSheetReconcile();
+      if (SB.expiresAt && Date.now() > SB.expiresAt - 120000) sbRefreshToken();
+    }
+    renderSyncBar(); renderLiveBadge(); updateDataFoot();
+  }
+
+  function sbRefreshToken() {
+    if (!SB.enabled || !SB.admin || state.mode !== 'admin' || !state.pin) return;
+    sbSignInAnon().then(function () {
+      if (!SB.admin) return;
+      return sbRpc('wz_authorize', { p_pin: state.pin });
+    }).then(function () {
+      if (SB.ws && SB.ws.readyState === 1) {
+        sbSend({ topic: SB.topic, event: 'access_token', payload: { access_token: SB.token }, ref: String(++SB.refSeq) });
+      }
+    }).catch(function () {});
+  }
+
+  function sbFail(ep, reason) {
+    if (ep !== SB.epoch) return;
+    SB.status = 'error'; SB.failReason = reason || ''; SB.joined = false; SB.wsOpen = false;
+    if (SB.ws) {
+      var w = SB.ws; SB.ws = null;
+      w.onopen = w.onmessage = w.onclose = w.onerror = null;
+      try { w.close(); } catch (e) {}
+    }
+    if (SB.hbTimer) { clearInterval(SB.hbTimer); SB.hbTimer = null; }
+    stopSheetReconcile();
+    /* 실시간이 끊긴 동안에는 기존 구글 시트 1.5초 폴링으로 자동 폴백합니다. */
+    if (state.mode === 'admin' && SYNC.mode === 'sync' && state.pin && SB.admin) {
+      SB.autoFallback = true;
+      startAutoSync();
+    }
+    renderSyncBar(); renderLiveBadge(); updateDataFoot();
+    if ((SB.admin && state.mode === 'admin') || (SB.publicMode && state.mode === 'public')) {
+      if (SB.retryTimer) clearTimeout(SB.retryTimer);
+      var wait = SB.retryMs;
+      SB.retryMs = Math.min(SB.retryMs * 2, 8000);
+      SB.retryTimer = setTimeout(function () {
+        SB.retryTimer = null;
+        if (state.mode === 'admin' && SB.admin && state.pin) sbStartAdmin();
+        else if (state.mode === 'public' && SB.publicMode) sbStartPublic();
+      }, wait);
+    }
+  }
+
+  function startSheetReconcile() {
+    stopSheetReconcile();
+    if (!SB.enabled || SYNC.mode !== 'sync') return;
+    SB.reconcileTimer = setInterval(function () {
+      if (state.mode !== 'admin' || !state.pin || SYNC.mode !== 'sync') return;
+      if (document.visibilityState !== 'visible') return;
+      if (SB.status !== 'online') return;
+      if (Date.now() - (SB.lastWriteAt || 0) < 8000) return;   // 방금 저장한 변경과 겹치지 않게
+      refreshSync();
+    }, SB_RECONCILE_MS);
+  }
+  function stopSheetReconcile() {
+    if (SB.reconcileTimer) { clearInterval(SB.reconcileTimer); SB.reconcileTimer = null; }
+  }
+
+  /* ───────── Supabase 행 → 화면 모델 ───────── */
+  function fromSbBooking(row) {
+    if (!row || typeof row !== 'object') return null;
+    return normalize({
+      id: row.id, date: row.date, time: row.time, name: row.name, party: row.party, phone: row.phone,
+      status: row.status, type: row.type, rental: row.rental, benefit: row.benefit,
+      createdAt: row.created_at !== undefined ? row.created_at : row.createdAt, memo: row.memo
+    });
+  }
+  function sbPublicItem(row) {
+    var it = publicNormalize(row);
+    if (!it) return null;
+    it._id = String(row.id || '');
+    return it;
+  }
+
+  function sbApplyBooking(data) {
+    if (state.mode !== 'admin') return;
+    var ev = String(data.eventType || data.type || '').toUpperCase();
+    var row = data.new || {}, old = data.old || {};
+    if (ev === 'DELETE') {
+      var id = String(old.id || '');
+      if (!id) return;
+      var n = state.items.length;
+      state.items = state.items.filter(function (i) { return i.id !== id; });
+      if (state.items.length !== n) { save(true); renderAll(); }
+      return;
+    }
+    var it = fromSbBooking(row);
+    if (!it || !it.id) return;
+    var found = false;
+    state.items = state.items.map(function (x) { if (x.id === it.id) { found = true; return it; } return x; });
+    if (!found) state.items.push(it);
+    state.items.sort(byDateAsc);
+    save(true);
+    renderAll();
+  }
+
+  function sbApplyInquiry(data) {
+    if (state.mode !== 'admin') return;
+    var ev = String(data.eventType || data.type || '').toUpperCase();
+    var row = data.new || {}, old = data.old || {};
+    if (ev === 'DELETE') {
+      INQ.items = INQ.items.filter(function (q) { return q.id !== String(old.id || ''); });
+      renderInquiries();
+      return;
+    }
+    var q = normalizeInquiry(row);
+    if (!q || !q.id) return;
+    INQ.items = INQ.items.filter(function (x) { return x.id !== q.id; });
+    if (q.status === '대기') INQ.items.push(q);
+    INQ.items.sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date)) || String(a.time).localeCompare(String(b.time));
+    });
+    renderInquiries();
+  }
+
+  function sbApplyPublic(data) {
+    if (state.mode !== 'public') return;
+    if (!PUB._sbReady) { sbFetchPublic(SB.epoch); return; }   // 첫 실시간 이벤트면 기준 목록부터 받아 맞춥니다
+    var ev = String(data.eventType || data.type || '').toUpperCase();
+    var row = data.new || {}, old = data.old || {};
+    if (ev === 'DELETE') {
+      PUB.items = PUB.items.filter(function (x) { return x._id !== String(old.id || ''); });
+    } else {
+      var id = String(row.id || '');
+      var it = sbPublicItem(row);
+      if (!it) {
+        PUB.items = PUB.items.filter(function (x) { return x._id !== id; });
+      } else {
+        var found = false;
+        PUB.items = PUB.items.map(function (x) { if (x._id === id) { found = true; return it; } return x; });
+        if (!found) PUB.items.push(it);
+      }
+    }
+    PUB.items.sort(byDateAsc);
+    PUB.source = 'live'; PUB.live = true; PUB.realtime = true; PUB.lastAt = Date.now();
+    renderPublic();
+  }
+
+  function sbOnChange(payload) {
+    var data = payload && payload.data;
+    if (!data) return;
+    var now = Date.now();
+    SB.lastEventAt = now;
+    var ct = data.commit_timestamp ? Date.parse(data.commit_timestamp) : 0;
+    if (ct && isFinite(ct) && ct <= now + 5000) SB.lastLatencyMs = Math.max(0, now - ct);
+    var table = String(data.table || '');
+    if (table === 'bookings') sbApplyBooking(data);
+    else if (table === 'inquiries') sbApplyInquiry(data);
+    else if (table === 'public_bookings') sbApplyPublic(data);
+    renderSyncBar(); updateDataFoot();
+  }
+
+  /** 관리자용 최신 목록(REST) — 0.5초 실시간이 붙기 전 첫 화면을 빠르게 채웁니다. */
+  function sbFetchAdmin(ep) {
+    var started = Date.now();
+    return Promise.all([
+      sbFetch('/rest/v1/bookings?select=*', { token: SB.token }),
+      sbFetch('/rest/v1/inquiries?select=*&status=eq.' + encodeURIComponent('대기'), { token: SB.token })
+    ]).then(function (rs) {
+      if (ep !== SB.epoch || state.mode !== 'admin') return;
+      if (!rs[0].ok) throw sbErr('rest', 'Supabase bookings 응답 오류 (' + rs[0].status + ')');
+      if (SB.lastEventAt > started) return;            // 받는 사이 실시간 변경이 먼저 들어오면 낡은 목록으로 덮지 않음
+      var rows = rs[0].data || [];
+      if (!rows.length && state.items.length) return;  // 첫 시드 전에는 화면을 비우지 않음
+      state.items = rows.map(fromSbBooking).filter(Boolean).sort(byDateAsc);
+      if (rs[1].ok && Array.isArray(rs[1].data)) {
+        INQ.items = rs[1].data.map(normalizeInquiry).filter(Boolean)
+          .filter(function (q) { return q.status === '대기'; });
+      }
+      save(true); renderAll(); renderInquiries(); updateDataFoot();
+    });
+  }
+
+  /** 손님용 최신 현황(REST, 가린 값만) */
+  function sbFetchPublic(ep) {
+    var started = Date.now();
+    return sbFetch('/rest/v1/public_bookings?select=id,date,time,party,name,phone,status,type,rental', { token: SB.key })
+      .then(function (r) {
+        if (ep !== SB.epoch || state.mode !== 'public') return;
+        if (!r.ok || !Array.isArray(r.data)) throw sbErr('rest', 'public_bookings ' + r.status);
+        if (PUB._sbReady && SB.lastEventAt > started) return;
+        PUB.items = r.data.map(sbPublicItem).filter(Boolean).sort(byDateAsc);
+        PUB._sbReady = true;
+        PUB.source = 'live'; PUB.live = true; PUB.realtime = true; PUB.lastAt = Date.now(); PUB.error = '';
+        renderPublic();
+      }).catch(function () {});
+  }
+
+  /** 구글 시트 list → Supabase 맞추기 (시트에서 직접 고친 내용도 모든 기기에 실시간으로 퍼지게) */
+  function sbSyncFromSheet(items, inquiries) {
+    if (!SB.enabled || !SB.admin || !SB.token || state.mode !== 'admin') return Promise.resolve(false);
+    if (SB.syncing) return Promise.resolve(false);
+    SB.syncing = true;
+    var payloadItems = (items || []).map(function (it) {
+      return { id: it.id, date: it.date, time: it.time, name: it.name, party: it.party, phone: it.phone,
+               status: it.status, createdAt: it.createdAt, memo: it.memo, type: it.type, benefit: it.benefit, rental: it.rental };
+    });
+    var payloadInq = (inquiries || []).map(function (q) {
+      return { id: q.id, at: q.at, date: q.date, time: q.time, name: q.name, party: q.party, phone: q.phone,
+               rental: q.rental, memo: q.memo, status: q.status };
+    });
+    return sbRpc('wz_sync_sheet', { p_items: payloadItems, p_inquiries: payloadInq })
+      .then(function (r) { SB.syncing = false; return !!(r && r.ok); })
+      .catch(function () { SB.syncing = false; return false; });
+  }
+
+  /** 이 기기의 쓰기 1건을 Supabase 에도 기록 → 다른 기기에 0.5초 이내 실시간 전파. */
+  function sbPushWrite(action, data) {
+    if (!SB.enabled || !SB.admin || !SB.token || state.mode !== 'admin') return Promise.resolve(false);
+    SB.lastWriteAt = Date.now();
+    var call;
+    if (action === 'add') call = sbRpc('wz_write_add', { p_item: sbOutItem(data.item) });
+    else if (action === 'update') call = sbRpc('wz_write_update', { p_item: sbOutItem(data.item) });
+    else if (action === 'status') call = sbRpc('wz_write_status', { p_id: data.id, p_status: data.status });
+    else if (action === 'delete') call = sbRpc('wz_write_delete', { p_id: data.id });
+    else if (action === 'inquiryStatus') call = sbRpc('wz_inquiry_status', { p_id: data.id, p_status: data.status });
+    else return Promise.resolve(false);
+    return call.then(function (r) {
+      if (!r || r.ok !== true) return false;
+      if (action === 'add' && r.item && r.item.id && data.item && r.item.id !== data.item.id) {
+        var oldId = data.item.id, newId = r.item.id;
+        state.items = state.items.map(function (i) {
+          return i.id === oldId ? normalize(Object.assign({}, i, { id: newId })) : i;
+        });
+        save(true); renderAll();
+      }
+      return true;
+    }).catch(function () { return false; });
+  }
+  function sbOutItem(it) {
+    it = it || {};
+    return { id: it.id, date: it.date, time: it.time, name: it.name, party: it.party, phone: it.phone,
+             status: it.status, createdAt: it.createdAt, memo: it.memo, type: it.type, benefit: it.benefit, rental: it.rental };
+  }
+
+  /** 손님 예약 신청 — Supabase 에도 접수해 관리자 화면에 0.5초 이내 카드로 뜨게 (구글 시트 기록은 기존 경로 유지) */
+  function sbPublicInquiry(item) {
+    if (!SB.enabled) return Promise.resolve(false);
+    return sbRpc('wz_inquiry_add', { p_item: item }, SB.key)
+      .then(function (r) { return !!(r && r.ok); })
+      .catch(function () { return false; });
   }
 
   /* ----------------------------- 잠금 ----------------------------- */
@@ -3023,8 +3542,14 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     $('#app').hidden = false;
     renderAll();
     if (SYNC.mode === 'sync') {
-      startAutoSync();
-      refreshSync({ force: true });
+      if (SB.enabled) {
+        /* Supabase Realtime 실시간 우선 — 구글 시트는 원본 확인용으로 병행 */
+        sbStartAdmin();
+        refreshSync({ force: true });
+      } else {
+        startAutoSync();
+        refreshSync({ force: true });
+      }
     }
   }
   function lockApp() {
@@ -3033,6 +3558,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     stopPublicSync();
     state.mode = 'admin';
     resetAdminUI();
+    sbStopAll();
     SYNC.busy = false;
     state.pin = null;
     state.items = [];
@@ -3296,17 +3822,20 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     $('#q-error').textContent = '';
     $('#q-time').value = time.hhmm;
 
+    var inqItem = {
+      date: date,
+      time: time.hhmm,
+      name: name,
+      party: party,
+      phone: normPhone(phoneRaw),
+      rental: !!$('#q-rental').checked,
+      memo: $('#q-memo').value.trim()
+    };
+    /* Supabase 에도 병행 접수 → 관리자 화면에 0.5초 이내 '새 예약 신청' 카드로 뜨게 (시트 기록은 기존 경로) */
+    sbPublicInquiry(inqItem);
     apiPublicPost({
       action: 'inquiry',
-      item: {
-        date: date,
-        time: time.hhmm,
-        name: name,
-        party: party,
-        phone: normPhone(phoneRaw),
-        rental: !!$('#q-rental').checked,
-        memo: $('#q-memo').value.trim()
-      }
+      item: inqItem
     }).then(function (out) {
       INQ.sending = false;
       var done = $('#q-done');
@@ -3438,8 +3967,16 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     if (state.mode !== 'public' || PUB.busy) return Promise.resolve(false);
     if (!publicEndpoint()) { renderPublicFresh(); return Promise.resolve(false); }
     PUB.busy = true;
+    var startedAt = Date.now();
     return apiPublic().then(function (out) {
       PUB.busy = false;
+      if (SB.enabled && SB.publicMode && SB.status === 'online') {
+        /* Supabase 실시간이 현황을 담당 — 시트 응답은 낡을 수 있어 화면은 그대로 두고 생존만 확인 */
+        PUB.live = true; PUB.error = ''; PUB.lastAt = Date.now();
+        renderPublicFresh();
+        return true;
+      }
+      if (SB.enabled && SB.publicMode && SB.lastEventAt > startedAt) return false;
       PUB.items = (out.items || []).map(publicNormalize).filter(Boolean).sort(byDateAsc);
       PUB.source = 'live';
       PUB.live = true;
@@ -3460,6 +3997,11 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     stopPublicSync();
     PUB.timer = setInterval(function () {
       if (document.visibilityState !== 'visible') return;   // 배경 탭에서는 리워 없게
+      if (SB.enabled && SB.publicMode && SB.status === 'online') {
+        /* 실시간이 붙어 있으면 시트 publicList 확인은 25초에 한 번만(보조) */
+        if (Date.now() - (PUB.lastPollAt || 0) < 25000) return;
+        PUB.lastPollAt = Date.now();
+      }
       refreshPublic();
     }, PUB_SYNC_MS);
   }
@@ -3584,10 +4126,13 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     PUB.source = PUB.items.length ? 'snapshot' : 'none';
     PUB.live = false;
     PUB.error = '';
+    PUB.realtime = false;
+    PUB._sbReady = false;
     state.calMonth = defaultMonth();
     setPublicUrl(true);
     renderPublic();
     startPublicSync();
+    if (SB.enabled) sbStartPublic();   // Supabase Realtime — 손님 현황도 0.5초 이내
     refreshPublic();          // 새 Code.gs(publicList)면 바로 살아 있는 현황으로 바뀝니다
   }
 
@@ -3595,6 +4140,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   function exitPublic() {
     state.mode = 'admin';
     stopPublicSync();
+    sbStopAll();
     PUB.busy = false;
     document.body.classList.remove('public-mode');
     $('#public-tag').hidden = true;
@@ -3816,6 +4362,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
         typeSyncNote(rec);
         if (!fromInquiry) return;
         /* 문의에서 확정 → 예약문의 탭은 '확정완료'로 바꿔 목록에서 내립니다 */
+        sbPushWrite('inquiryStatus', { id: fromInquiry, status: '확정완료' });
         api('inquiryStatus', { id: fromInquiry, status: '확정완료' })
           .then(function () {
             INQ.items = INQ.items.filter(function (x) { return x.id !== fromInquiry; });
@@ -4092,6 +4639,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     SYNC.error = '';
     SYNC.lastAt = null;
     stopAutoSync();
+    sbStopAll();
     PROBE.endpoint = '';
     PROBE.pin = '';
     PROBE.transport = '';
@@ -4242,12 +4790,20 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     document.addEventListener('visibilitychange', function () {
       /* 화면이 보이면 즉시 1회, 가려지면 주기 요청을 세웁니다(배경 탭에서 호출 낭비 방지). */
       if (document.visibilityState !== 'visible') return;
-      if (state.mode === 'public') { refreshPublic(); return; }
+      if (state.mode === 'public') {
+        refreshPublic();
+        if (SB.enabled && SB.publicMode && SB.status !== 'online') sbStartPublic();
+        return;
+      }
       syncOnReturn();
+      if (SB.enabled && SB.admin && SB.status !== 'online' && state.pin) sbStartAdmin();
     });
     window.addEventListener('focus', syncOnReturn);
     window.addEventListener('online', function () {
-      if (SYNC.mode === 'sync' && state.pin) refreshSync({ force: true });
+      if (SYNC.mode === 'sync' && state.pin) {
+        refreshSync({ force: true });
+        if (SB.enabled && SB.admin && SB.status !== 'online') sbStartAdmin();
+      }
     });
 
     /* 탭 */
