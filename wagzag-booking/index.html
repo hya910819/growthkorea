@@ -1076,7 +1076,7 @@ body.public-mode .topbar .brand-text{display:none}
 
     <!-- ============ 관리자: 손님 예약 신청·문의 (2026-12-15) ============
          손님이 보기 전용 화면에서 보낸 신청이 시트 '예약문의' 탭에 쌓이고,
-         4초 동기화 때 함께 내려와 여기에 카드로 뜹니다. -->
+         1.5초 동기화 때 함께 내려와 여기에 카드로 뜹니다. -->
     <section class="inq-block" id="inq-block" hidden aria-label="새 예약 신청·문의">
       <div class="inq-head">
         <b class="inq-title">📩 새 예약 신청·문의 <em id="inq-count">0</em>건</b>
@@ -1549,7 +1549,7 @@ body.public-mode .topbar .brand-text{display:none}
     </div>
     <div class="sheet-body">
       <p class="data-note" id="sync-help">
-        구글 시트 예약 대장과 이 보드를 연결하면 <b>직원 폰·시트가 4초마다 같은 내용</b>으로 맞춰집니다(화면을 보는 동안만).<br>
+        구글 시트 예약 대장과 이 보드를 연결하면 <b>직원 폰·시트가 1.5초마다 같은 내용</b>으로 맞춰집니다(화면을 보는 동안만).<br>
         <b>①</b> 시트 → 확장 프로그램 → Apps Script → 아래 <b>코드 복사</b>를 붙여넣고 저장<br>
         <b>②</b> 배포 → 새 배포 → 웹 앱 (실행: 나 · 액세스: 모든 사용자) → URL 복사<br>
         <b>③</b> 아래에 URL 붙여넣기 → 연결 테스트 → 저장
@@ -1643,10 +1643,18 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var TAB_LABEL = { today: '오늘 예약', week: '이번 주 예약', upcoming: '다가오는 전체 예약', past: '지난 예약' };
   var DAY = 86400000;
-  /* 자동 동기화 주기 (2026-12-15 요청: "실시간 연동 30초 말고 5초 이내") — 4초.
+  /* 자동 동기화 주기 — 2026-12-15 요청 "실시간 연동 30초 말고 5초 이내" 로 4초,
+     2026-12-16 요청 "5초 이내보다 빠르게 실시간으로 바로 연동" 으로 **1.5초**.
+     setInterval 고정 주기가 아니라, 앞선 list 요청이 **끝난 뒤** 1.5초 후에 다음 요청을
+     예약하는 순차 setTimeout 루프입니다(Apps Script 응답 ~1초와 겹쳐 요청이 밀리지 않게).
      화면이 보이고(visibilityState==='visible') PIN 인증이 끝난 상태에서만 돕니다. */
-  var SYNC_MS = 4000;
-  var SYNC_SEC = Math.round(SYNC_MS / 1000);
+  var SYNC_MS = 1500;
+  /* 문구용 — Math.round(1500/1000) 은 1.5초를 '2초'로 왜곡하므로 소수 그대로 씁니다. */
+  var SYNC_SEC = SYNC_MS / 1000;            // 1.5
+  var SYNC_SEC_TEXT = String(SYNC_SEC);     // '1.5'
+  /* 손님 보기 전용(?view=public) 현황 주기 — 4초 그대로.
+     손님 여러 명이 동시에 열어도 Apps Script 호출이 폭증하지 않게 직원용(1.5초)과 따로 둡니다. */
+  var PUB_SYNC_MS = 4000;
   /* 화면이 다시 보일 때 바로 한 번 맞추되, 이 시간 안에 이미 맞췄으면 건너뜁니다. */
   var SYNC_RETURN_MS = 1000;
   var PIN_PLACEHOLDER = "var DEFAULT_PIN = '';";
@@ -1924,9 +1932,10 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     publicSupport: true, // 구버전 웹앱(publicList 없음)이면 false — 보기 전용은 배포본 기준 자료로 보입니다
     lastAt: null,
     error: '',
-    timer: null,
+    timer: null,        // 예약된 setTimeout 핸들 (고정 주기 아님 — 순차 루프)
+    auto: false,        // 자동 동기화 루프가 돌고 있는지
     busy: false,
-    queued: false       // 요청 중에 들어온 강제 갱신을 끝난 뒤 1회만 다시 돌리기 위한 표시
+    queued: false       // 요청 중에 들어온 강제 갱신을 끝난 뒤 1회만 다시 돌리는 표시
   };
 
   /* ----------------------------- 저장 ----------------------------- */
@@ -2744,21 +2753,37 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     });
   }
 
-  /** 화면이 보이고 인증이 끝난 동안만 주기적으로 맞춥니다(배경 탭·잠금 화면에서는 쉼). */
+  /**
+   * 자동 동기화 — **순차 setTimeout 루프**.
+   *  · 앞선 refreshSync() 가 끝난(.then/.catch) 뒤에야 SYNC_MS 후 다음 요청을 예약합니다.
+   *    → Apps Script 응답(~1초)이 주기보다 길어도 요청이 겹치거나 밀리지 않습니다.
+   *  · 화면이 보이고(state.mode==='admin' && SYNC.mode==='sync' && state.pin) 인증이 끝난 동안만 돕니다.
+   *  · 배경 탭·잠금 화면에서는 요청 없이 다음 차례만 예약해 두고, 다시 보이면 즉시 한 번 맞춥니다.
+   */
+  function queueAutoSync() {
+    if (SYNC.timer) { clearTimeout(SYNC.timer); SYNC.timer = null; }
+    if (!SYNC.auto) return;
+    SYNC.timer = setTimeout(autoSyncTick, SYNC_MS);
+  }
+
   function autoSyncTick() {
-    if (state.mode !== 'admin' || SYNC.mode !== 'sync' || !state.pin) return;
-    if (document.visibilityState !== 'visible') return;
-    refreshSync();
+    SYNC.timer = null;
+    if (!SYNC.auto) return;
+    if (state.mode !== 'admin' || SYNC.mode !== 'sync' || !state.pin) { stopAutoSync(); return; }
+    if (document.visibilityState !== 'visible') { queueAutoSync(); return; }   // 배경 탭: 요청 없이 다음 차례만
+    refreshSync().then(queueAutoSync, queueAutoSync);   // 응답이 끝난 뒤 1.5초 후 다음 요청
   }
 
   function startAutoSync() {
     stopAutoSync();
     if (state.mode !== 'admin' || SYNC.mode !== 'sync' || !state.pin) return;
-    SYNC.timer = setInterval(autoSyncTick, SYNC_MS);
+    SYNC.auto = true;
+    queueAutoSync();
   }
 
   function stopAutoSync() {
-    if (SYNC.timer) { clearInterval(SYNC.timer); SYNC.timer = null; }
+    SYNC.auto = false;
+    if (SYNC.timer) { clearTimeout(SYNC.timer); SYNC.timer = null; }
     SYNC.queued = false;
   }
 
@@ -2780,18 +2805,23 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     if (st === 'local') {
       label.textContent = '연동 대기 · 로컬 모드';
       meta.textContent = '이 기기에만 저장 · 연동 설정에서 시트 연결';
+    } else if (st === 'syncing' && SYNC.error) {
+      /* 오류 뒤 재시도 중 — 1.5초 순차 동기화로 자주 재시도하므로, 결과가 나올 때까지
+         '실시간 연동됨'으로 깜박이지 않고 오류 표시를 유지합니다. */
+      label.textContent = '연동 오류 · 로컬 저장';
+      meta.textContent = SYNC.error;
     } else if (st === 'syncing') {
       if (SYNC.lastAt) {
-        /* 4초 주기 폴링 중에는 배지가 '동기화 중'으로 깜박이지 않게 그대로 '실시간 연동됨'을 유지합니다. */
+        /* 1.5초 순차 폴링 중에는 배지가 '동기화 중'으로 깜박이지 않게 그대로 '실시간 연동됨'을 유지합니다. */
         label.textContent = '실시간 연동됨';
-        meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC + '초';
+        meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC_TEXT + '초';
       } else {
         label.textContent = '동기화 중…';
         meta.textContent = '구글 시트에서 불러오는 중';
       }
     } else if (st === 'online') {
       label.textContent = '실시간 연동됨';
-      meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC + '초';
+      meta.textContent = '마지막 동기화 ' + agoText(SYNC.lastAt) + ' · 자동 ' + SYNC_SEC_TEXT + '초';
     } else {
       label.textContent = '연동 오류 · 로컬 저장';
       meta.textContent = SYNC.error || '시트에 연결하지 못했습니다';
@@ -2808,7 +2838,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     var el = $('#foot-note');
     if (!el) return;
     el.innerHTML = SYNC.mode === 'sync'
-      ? '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 예약은 <b>구글 시트 예약 대장</b>에 저장되고, 직원 폰 모두에 <b>' + SYNC_SEC + '초 안에</b> 반영됩니다.'
+      ? '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 예약은 <b>구글 시트 예약 대장</b>에 저장되고, 직원 폰 모두에 <b>' + SYNC_SEC_TEXT + '초 안에</b> 반영됩니다.'
       : '와그자그 교동점 · 직원용 예약 보드 &nbsp;|&nbsp; 입력한 예약은 <b>이 기기 브라우저에만</b> 저장됩니다. 여러 직원이 같은 내용을 보려면 <b>시트 연동</b>을 켜거나 <b>백업</b> 파일을 주고받으세요.';
   }
 
@@ -3321,7 +3351,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
     PUB.timer = setInterval(function () {
       if (document.visibilityState !== 'visible') return;   // 배경 탭에서는 리워 없게
       refreshPublic();
-    }, SYNC_MS);
+    }, PUB_SYNC_MS);
   }
 
   function stopPublicSync() {
@@ -3910,7 +3940,7 @@ window.WZ_PUBLIC = {"kind": "wagzag-booking-public", "v": 1, "generatedAt": "202
       renderAll();
       startAutoSync();
       refreshSync({ force: true, notify: true }).then(function (ok) {
-        if (ok) toast('구글 시트와 연동했습니다 · 직원 폰과 시트가 ' + SYNC_SEC + '초마다 함께 맞춰집니다.');
+        if (ok) toast('구글 시트와 연동했습니다 · 직원 폰과 시트가 ' + SYNC_SEC_TEXT + '초마다 함께 맞춰집니다.');
       });
     };
 
